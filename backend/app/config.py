@@ -1,0 +1,67 @@
+from decimal import Decimal
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from pydantic import Field, SecretStr
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PRODUCT_NAME_DEFAULT = "PatchPilot"
+
+
+class Settings(BaseSettings):
+    """Process configuration. Secrets come from env vars or mounted files only."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    product_name: str = PRODUCT_NAME_DEFAULT
+    environment: Literal["dev", "test", "prod"] = "dev"
+    public_base_url: str = "http://localhost:8080"
+
+    # GitHub App (required from phase 3 onwards; optional so the stack boots without them)
+    github_app_id: int | None = None
+    github_app_slug: str | None = None
+    github_private_key_path: Path | None = None
+    github_webhook_secret: SecretStr | None = None
+    github_client_id: str | None = None
+    github_client_secret: SecretStr | None = None
+    session_secret: SecretStr | None = None
+
+    database_url: str = "postgresql+asyncpg://patchpilot:patchpilot@localhost:5433/patchpilot"
+    redis_url: str = "redis://localhost:6380/0"
+
+    s3_endpoint: str = "http://localhost:9000"
+    s3_bucket: str = "patchpilot"
+    s3_access_key: SecretStr = SecretStr("patchpilot")
+    s3_secret_key: SecretStr = SecretStr("patchpilot-dev-secret")
+
+    llm_provider: Literal["anthropic", "openai_compat"] = "anthropic"
+    anthropic_api_key: SecretStr | None = None
+    llm_model_agent: str = "claude-sonnet-5-5"
+    llm_model_hard: str = "claude-opus-5-5"
+    llm_model_fast: str = "claude-haiku-5-5"
+    openai_compat_base_url: str | None = None
+    openai_compat_api_key: SecretStr | None = None
+
+    max_steps: int = Field(default=60, gt=0)
+    max_cost_usd: Decimal = Field(default=Decimal("2.00"), gt=0)
+    max_wall_seconds: int = Field(default=1500, gt=0)
+    installation_daily_budget_usd: Decimal = Field(default=Decimal("10"), gt=0)
+
+    sandbox_runtime: Literal["runc", "runsc"] = "runc"
+    sandbox_cpus: float = Field(default=2, gt=0)
+    sandbox_memory: str = "4g"
+    sandbox_pids: int = Field(default=512, gt=0)
+    sandbox_network: str = "patchpilot-sandbox"
+    package_proxy_url: str = "http://pypi-proxy:3141/root/pypi/+simple/"
+    npm_proxy_url: str = "http://npm-proxy:4873/"
+
+    public_demo_repo: str | None = None
+
+    otel_exporter_otlp_endpoint: str | None = None
+    log_level: str = "INFO"
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

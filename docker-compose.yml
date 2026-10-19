@@ -1,0 +1,160 @@
+name: patchpilot
+
+x-backend: &backend
+  build: ./backend
+  image: patchpilot-backend:dev
+  env_file: [{ path: .env, required: false }]
+  environment:
+    DATABASE_URL: postgresql+asyncpg://patchpilot:patchpilot@postgres:5432/patchpilot
+    REDIS_URL: redis://redis:6379/0
+    S3_ENDPOINT: http://s3:9000
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  volumes:
+    - ./secrets:/secrets:ro
+  networks: [core]
+
+services:
+  caddy:
+    image: caddy:2.11.7
+    ports:
+      - "${CADDY_HTTP_PORT:-8080}:80"
+      - "${CADDY_HTTPS_PORT:-8443}:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [web, api]
+    networks: [edge]
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        NEXT_PUBLIC_PRODUCT_NAME: ${PRODUCT_NAME:-PatchPilot}
+    image: patchpilot-web:dev
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    networks: [edge]
+
+  migrate:
+    <<: *backend
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *backend
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks: [core, edge]
+
+  worker:
+    <<: *backend
+    command: ["arq", "app.worker.WorkerSettings"]
+    # The worker (never a sandbox) talks to the Docker daemon to create sandboxes.
+    # Socket access is root-equivalent on the host: this is why workers run on a dedicated VM.
+    group_add: ["${DOCKER_GID:-0}"]
+    volumes:
+      - ./secrets:/secrets:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  postgres:
+    image: postgres:16.15-trixie
+    environment:
+      POSTGRES_USER: patchpilot
+      POSTGRES_PASSWORD: patchpilot
+      POSTGRES_DB: patchpilot
+    ports: ["127.0.0.1:${POSTGRES_HOST_PORT:-5433}:5432"]
+    volumes: [postgres-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U patchpilot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [core]
+
+  redis:
+    image: redis:8.8.3-trixie
+    ports: ["127.0.0.1:${REDIS_HOST_PORT:-6380}:6379"]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [core]
+
+  # S3-compatible object store. MinIO no longer publishes community images; RustFS speaks the same API.
+  s3:
+    image: rustfs/rustfs:1.0.3
+    environment:
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-patchpilot}
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-patchpilot-dev-secret}
+      RUSTFS_CONSOLE_ENABLE: "true"
+    ports: ["127.0.0.1:9000:9000", "127.0.0.1:9001:9001"]
+    volumes: [s3-data:/data]
+    networks: [core]
+
+  # Package proxies: the only hosts reachable from sandbox containers.
+  pypi-proxy:
+    build: ./deploy/devpi
+    image: patchpilot-devpi:dev
+    volumes: [devpi-data:/data]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3141/+api')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [sandbox, egress]
+
+  npm-proxy:
+    image: verdaccio/verdaccio:6.10.6
+    volumes:
+      - ./deploy/verdaccio/config.yaml:/verdaccio/conf/config.yaml:ro
+      - verdaccio-data:/verdaccio/storage
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4873/-/ping').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [sandbox, egress]
+
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.163.1
+    command: ["--config=/etc/otelcol/config.yaml"]
+    volumes: [./deploy/otel/collector.yaml:/etc/otelcol/config.yaml:ro]
+    depends_on: [jaeger]
+    networks: [core]
+
+  jaeger:
+    image: jaegertracing/jaeger:2.22.0
+    ports: ["127.0.0.1:16686:16686"]
+    networks: [core]
+
+networks:
+  edge: {}
+  core: {}
+  egress: {}
+  # internal: no route off the bridge. Sandboxes join only this network, so the proxies are
+  # the sole reachable hosts and external DNS lookups fail.
+  sandbox:
+    name: patchpilot-sandbox
+    internal: true
+
+volumes:
+  caddy-data: {}
+  postgres-data: {}
+  redis-data: {}
+  s3-data: {}
+  devpi-data: {}
+  verdaccio-data: {}
