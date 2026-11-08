@@ -1,0 +1,2 @@
+language: python
+test_command: python -m pytest -q

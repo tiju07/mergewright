@@ -19,6 +19,18 @@ dependencies = [
     "opentelemetry-sdk>=1.45.1",
     "opentelemetry-exporter-otlp-proto-http>=1.45.1",
     "opentelemetry-instrumentation-fastapi>=0.66b1",
+    "docker>=7.2.0",
+    "tree-sitter>=0.26.0",
+    "tree-sitter-python>=0.25.0",
+    "tree-sitter-javascript>=0.25.0",
+    "tree-sitter-typescript>=0.23.2",
+    "rank-bm25>=0.2.2",
+    "anthropic>=1.15.0",
+    "openai>=3.35.1",
+    "boto3>=1.43.114",
+    "pyyaml>=6.0.3",
+    "githubkit[auth-app]>=0.16.1",
+    "itsdangerous>=2.2.0",
 ]
 
 [dependency-groups]
@@ -31,6 +43,9 @@ dev = [
     "respx>=0.23.1",
     "testcontainers[postgres]>=4.15.0",
     "httpx2>=2.14.0",
+    "types-pyyaml>=6.0.12",
+    "types-docker>=7.1.0",
+    "boto3-stubs[s3]>=1.43.0",
 ]
 
 [build-system]
@@ -38,12 +53,14 @@ requires = ["uv_build>=0.12.5,<0.13"]
 build-backend = "uv_build"
 
 [tool.uv.build-backend]
-module-name = ["app"]
+module-name = ["app", "agent", "safety", "evals"]
 module-root = ""
 
 [tool.ruff]
 line-length = 100
 target-version = "py314"
+# Benchmark fixtures: deliberately simple (and, once mutated, deliberately buggy) user code.
+extend-exclude = ["evals/seeded/repos", "evals/seeded/hidden_tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "S", "BLE", "ASYNC", "RUF", "SIM", "PT", "TRY"]
@@ -54,11 +71,12 @@ ignore = ["TRY003"]
 
 [tool.mypy]
 strict = true
+exclude = ["^evals/seeded/repos/", "^evals/seeded/hidden_tests/"]
 python_version = "3.14"
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["arq.*", "testcontainers.*"]
+module = ["arq.*", "testcontainers.*", "docker.*", "rank_bm25.*", "boto3.*", "botocore.*", "tree_sitter_python.*", "tree_sitter_javascript.*", "tree_sitter_typescript.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

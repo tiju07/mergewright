@@ -21,11 +21,14 @@ jobs:
       - uses: astral-sh/setup-uv@1c37ad07a6a961277cf70c0d37d6f313000f5884 # v10.3.0
         with: { enable-cache: true }
       - run: uv sync --frozen
+      - name: Build sandbox image (needed by Docker-backed tests)
+        run: docker build -f ../sandbox-images/python.Dockerfile -t patchpilot-sandbox-python:latest ../sandbox-images
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run mypy app tests
-      # Ubuntu runners ship Docker, so testcontainers integration tests run here too.
-      - run: uv run pytest --cov=app --cov-report=term-missing
+      - run: uv run mypy app agent evals tests
+      # Ubuntu runners ship Docker: testcontainers, sandbox isolation and the seeded-eval smoke
+      # (recorded-response fake LLM, no paid calls) all run here.
+      - run: uv run pytest --cov=agent --cov=safety --cov=app.github --cov-report=term-missing --cov-fail-under=85
 
   frontend:
     runs-on: ubuntu-24.04

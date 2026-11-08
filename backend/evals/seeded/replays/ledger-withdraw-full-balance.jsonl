@@ -1,0 +1,9 @@
+{"tool": "search", "input": {"pattern": "def withdraw", "path_glob": "*.py"}}
+{"tool": "view", "input": {"path": "ledger/account.py"}}
+{"text": "Trying the obvious fix directly.", "tool": "edit", "input": {"path": "ledger/account.py", "old_str": "if amount >= self.balance:", "new_str": "if amount > self.balance:"}}
+{"text": "The runtime wants a failing test first.", "tool": "edit", "input": {"path": "tests/test_account.py", "old_str": "def test_overdraft_rejected():", "new_str": "def test_withdraw_entire_balance():\n    acct = Account(\"cash\", Decimal(\"10\"))\n    acct.withdraw(Decimal(\"10\"))\n    assert acct.balance == Decimal(\"0\")\n\n\ndef test_overdraft_rejected():", "notes": "withdraw uses >= instead of >. Repro in tests/test_account.py::test_withdraw_entire_balance"}}
+{"tool": "run_tests", "input": {"selector": "tests/test_account.py::test_withdraw_entire_balance"}}
+{"tool": "edit", "input": {"path": "ledger/account.py", "old_str": "if amount >= self.balance:", "new_str": "if amount > self.balance:"}}
+{"tool": "run_tests", "input": {"selector": "tests/test_account.py::test_withdraw_entire_balance"}}
+{"tool": "run_tests", "input": {}}
+{"tool": "submit", "input": {"summary": "withdraw() now allows taking out the exact balance; only amounts above the balance raise InsufficientFunds. Added a regression test.", "root_cause": "The overdraft guard compared with >= so a withdrawal equal to the balance was treated as insufficient funds."}}

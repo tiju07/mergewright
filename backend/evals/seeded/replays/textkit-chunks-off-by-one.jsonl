@@ -1,0 +1,8 @@
+{"text": "Looking for chunks() first.", "tool": "search", "input": {"pattern": "def chunks", "notes": "Issue: chunks drops last partial chunk. Find implementation."}}
+{"tool": "view", "input": {"path": "textkit/collections.py"}}
+{"text": "The range stops at len(seq) - size + 1, which skips a trailing partial chunk. Reproducing first.", "tool": "create_file", "input": {"path": "tests/test_chunks_partial.py", "content": "from textkit.collections import chunks\n\n\ndef test_last_partial_chunk_is_kept():\n    assert chunks([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]\n", "notes": "Root cause: range upper bound len(seq) - size + 1 in chunks(). Repro: tests/test_chunks_partial.py"}}
+{"tool": "run_tests", "input": {"selector": "tests/test_chunks_partial.py"}}
+{"tool": "edit", "input": {"path": "textkit/collections.py", "old_str": "range(0, len(seq) - size + 1, size)", "new_str": "range(0, len(seq), size)"}}
+{"tool": "run_tests", "input": {"selector": "tests/test_chunks_partial.py"}}
+{"tool": "run_tests", "input": {}}
+{"tool": "submit", "input": {"summary": "chunks() now iterates up to len(seq), so a trailing partial chunk is returned. Added a regression test.", "root_cause": "The range upper bound was len(seq) - size + 1, which excluded the start index of a final shorter chunk."}}

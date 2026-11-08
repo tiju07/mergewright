@@ -1,0 +1,8 @@
+{"tool": "search", "input": {"pattern": "def slugify"}}
+{"tool": "view", "input": {"path": "textkit/strings.py", "start": 1, "end": 30}}
+{"tool": "edit", "input": {"path": "tests/test_strings.py", "old_str": "def test_slugify_basic():", "new_str": "def test_slugify_none_is_empty():\n    assert slugify(None) == \"\"\n\n\ndef test_slugify_basic():", "notes": "slugify calls text.lower() without guarding None."}}
+{"tool": "run_tests", "input": {"selector": "tests/test_strings.py::test_slugify_none_is_empty"}}
+{"tool": "edit", "input": {"path": "textkit/strings.py", "old_str": "    \"\"\"Lowercase, dash-separated slug. None or empty input gives an empty string.\"\"\"\n    text = re.sub", "new_str": "    \"\"\"Lowercase, dash-separated slug. None or empty input gives an empty string.\"\"\"\n    if not text:\n        return \"\"\n    text = re.sub"}}
+{"tool": "run_tests", "input": {"selector": "tests/test_strings.py::test_slugify_none_is_empty"}}
+{"tool": "run_tests", "input": {}}
+{"tool": "submit", "input": {"summary": "slugify() returns an empty string for None or empty input, as documented. Added a regression test.", "root_cause": "slugify() called text.lower() unconditionally, so None raised AttributeError."}}

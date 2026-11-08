@@ -1,0 +1,211 @@
+# Seeded-bug suite. Each task applies `mutation` (find -> replace, exact) to a clean fixture repo,
+# commits it as the starting point, and files `issue` as the bug report. `hidden_test` lives in
+# hidden_tests/ and is copied in only after the agent finishes, so the agent can't see or game it.
+tasks:
+  - id: textkit-chunks-off-by-one
+    repo: textkit
+    category: off-by-one
+    issue:
+      title: "chunks() drops the last partial chunk"
+      body: |
+        `chunks([1, 2, 3, 4, 5], 2)` returns `[[1, 2], [3, 4]]`. The docstring says the last chunk
+        may be shorter, so I expected `[[1, 2], [3, 4], [5]]`.
+    mutation:
+      file: textkit/collections.py
+      find: "range(0, len(seq), size)"
+      replace: "range(0, len(seq) - size + 1, size)"
+    hidden_test: textkit_chunks.py
+
+  - id: textkit-truncate-boundary
+    repo: textkit
+    category: wrong-comparison
+    issue:
+      title: "truncate() cuts text that is exactly `width` long"
+      body: |
+        `truncate("hello", 5)` gives `"he..."` but "hello" already fits in 5 characters.
+    mutation:
+      file: textkit/strings.py
+      find: "if len(text) <= width:"
+      replace: "if len(text) < width:"
+    hidden_test: textkit_truncate.py
+
+  - id: textkit-slugify-none
+    repo: textkit
+    category: missing-none-check
+    issue:
+      title: "slugify(None) crashes"
+      body: |
+        Calling `slugify(None)` raises `AttributeError: 'NoneType' object has no attribute 'lower'`.
+        The docstring says None should give an empty string.
+    mutation:
+      file: textkit/strings.py
+      find: "    if not text:\n        return \"\"\n    text = re.sub"
+      replace: "    text = re.sub"
+    hidden_test: textkit_slugify.py
+
+  - id: textkit-wrap-default
+    repo: textkit
+    category: wrong-default
+    issue:
+      title: "wrap() with default width wraps after a few characters"
+      body: |
+        `wrap("the quick brown fox")` returns four lines. The documented default width is 80,
+        so short text like this should stay on one line.
+    mutation:
+      file: textkit/strings.py
+      find: "def wrap(text: str, width: int = 80)"
+      replace: "def wrap(text: str, width: int = 8)"
+    hidden_test: textkit_wrap.py
+
+  - id: textkit-dedupe-mutable-default
+    repo: textkit
+    category: mutable-default
+    issue:
+      title: "dedupe() forgets items between calls... or rather remembers them"
+      body: |
+        `dedupe([1, 2])` returns `[1, 2]` the first time, but calling `dedupe([1, 2])` again
+        returns `[]`. Each call should be independent.
+    mutation:
+      file: textkit/collections.py
+      find: "def dedupe(items: Iterable[H], seen: set[H] | None = None) -> list[H]:\n    \"\"\"Remove duplicates, keeping first occurrences in order.\"\"\"\n    seen = set() if seen is None else seen\n"
+      replace: "def dedupe(items: Iterable[H], seen: set[H] = set()) -> list[H]:  # noqa: B006\n    \"\"\"Remove duplicates, keeping first occurrences in order.\"\"\"\n"
+    hidden_test: textkit_dedupe.py
+
+  - id: textkit-title-first-word
+    repo: textkit
+    category: logic
+    issue:
+      title: "title_case lowercases a leading 'the'"
+      body: |
+        `title_case("the lord of the rings")` returns `"the Lord of the Rings"`. The first word
+        of a title should always be capitalised.
+    mutation:
+      file: textkit/strings.py
+      find: "w if (w in MINOR_WORDS and i > 0) else w.capitalize()"
+      replace: "w if w in MINOR_WORDS else w.capitalize()"
+    hidden_test: textkit_title.py
+
+  - id: textkit-count-words-spaces
+    repo: textkit
+    category: logic
+    issue:
+      title: "count_words counts double spaces as words"
+      body: |
+        `count_words("hello  world")` (two spaces) returns 3. Also `count_words("")` returns 1.
+    mutation:
+      file: textkit/strings.py
+      find: "return len(text.split())"
+      replace: "return len(text.split(\" \"))"
+    hidden_test: textkit_count.py
+
+  - id: ledger-withdraw-full-balance
+    repo: ledger
+    category: wrong-comparison
+    issue:
+      title: "Can't withdraw the entire balance"
+      body: |
+        With a balance of 10, `withdraw(Decimal("10"))` raises InsufficientFunds. Emptying an
+        account should be allowed.
+    mutation:
+      file: ledger/account.py
+      find: "if amount > self.balance:"
+      replace: "if amount >= self.balance:"
+    hidden_test: ledger_withdraw.py
+
+  - id: ledger-total-end-inclusive
+    repo: ledger
+    category: off-by-one
+    issue:
+      title: "Ledger.total() ignores transactions on the end date"
+      body: |
+        `total(date(2026, 1, 1), date(2026, 1, 31))` leaves out a transaction dated Jan 31, even
+        though the docstring says both ends are inclusive.
+    mutation:
+      file: ledger/ledger.py
+      find: "if start <= t.day <= end"
+      replace: "if start <= t.day < end"
+    hidden_test: ledger_total.py
+
+  - id: ledger-round-half-up
+    repo: ledger
+    category: wrong-constant
+    issue:
+      title: "round_cents rounds some halves down"
+      body: |
+        `round_cents(Decimal("2.665"))` returns 2.66. Our statements round halves up (2.67), as
+        the docstring says.
+    mutation:
+      file: ledger/money.py
+      find: "from decimal import ROUND_HALF_UP, Decimal"
+      replace: "from decimal import ROUND_HALF_EVEN as ROUND_HALF_UP, Decimal"
+    hidden_test: ledger_round.py
+
+  - id: ledger-parse-commas
+    repo: ledger
+    category: missing-handling
+    issue:
+      title: "parse_amount fails on thousands separators"
+      body: |
+        `parse_amount("1,234.50")` raises `decimal.InvalidOperation`. Amounts exported from the
+        bank always have commas.
+    mutation:
+      file: ledger/money.py
+      find: "text.strip().replace(\"$\", \"\").replace(\",\", \"\")"
+      replace: "text.strip().replace(\"$\", \"\")"
+    hidden_test: ledger_parse.py
+
+  - id: ledger-convert-none-rate
+    repo: ledger
+    category: missing-none-check
+    issue:
+      title: "convert() without a rate raises TypeError"
+      body: |
+        `convert(Decimal("5"))` raises `TypeError: unsupported operand type(s) for *`. Leaving
+        out the rate is supposed to mean "same currency".
+    mutation:
+      file: ledger/money.py
+      find: "    if rate is None:\n        return amount\n"
+      replace: ""
+    hidden_test: ledger_convert.py
+
+  - id: ledger-shared-entries
+    repo: ledger
+    category: mutable-default
+    issue:
+      title: "New Ledger() objects share transactions"
+      body: |
+        Creating two `Ledger()` instances and adding a transaction to one makes it show up in
+        the other.
+    mutation:
+      file: ledger/ledger.py
+      find: "    def __init__(self, entries: list[Transaction] | None = None) -> None:\n        self.entries = list(entries) if entries is not None else []\n"
+      replace: "    def __init__(self, entries: list[Transaction] = []) -> None:  # noqa: B006\n        self.entries = entries\n"
+    hidden_test: ledger_shared.py
+
+  - id: ledger-monthly-year
+    repo: ledger
+    category: wrong-key
+    issue:
+      title: "monthly_summary merges the same month of different years"
+      body: |
+        January 2025 and January 2026 end up in one bucket. The summary is supposed to be keyed by
+        (year, month).
+    mutation:
+      file: ledger/ledger.py
+      find: "out[(t.day.year, t.day.month)] += t.amount"
+      replace: "out[(t.day.month, t.day.month)] += t.amount"
+    hidden_test: ledger_monthly.py
+
+  - id: ledger-average-empty
+    repo: ledger
+    category: missing-guard
+    issue:
+      title: "average_transaction() crashes on an empty ledger"
+      body: |
+        `Ledger().average_transaction()` raises `decimal.InvalidOperation` (division by zero).
+        It should return 0.
+    mutation:
+      file: ledger/ledger.py
+      find: "        if not self.entries:\n            return Decimal(0)\n        return sum"
+      replace: "        return sum"
+    hidden_test: ledger_average.py

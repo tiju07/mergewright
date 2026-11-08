@@ -4,7 +4,7 @@ BACKEND := cd backend &&
 FRONTEND := cd frontend &&
 
 .PHONY: help up down logs ps migrate revision test test-backend test-frontend lint types \
-        sandbox-images tunnel
+        sandbox-images tunnel eval-seeded eval-seeded-replay
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -50,3 +50,12 @@ sandbox-images: ## Build sandbox base images
 tunnel: ## Forward GitHub webhooks from SMEE_URL to the local stack
 	@test -n "$$SMEE_URL" || { set -a; source .env; set +a; test -n "$$SMEE_URL"; } || { echo "Set SMEE_URL in .env (https://smee.io/new)"; exit 1; }
 	pnpm dlx smee-client@latest --url "$$SMEE_URL" --target http://localhost:$${CADDY_HTTP_PORT:-8080}/github/webhook
+
+eval-seeded-replay: sandbox-images ## Seeded suite with recorded responses (free, no LLM calls)
+	$(BACKEND) uv run python -m evals.seeded.run --variant replay --replay-dir evals/seeded/replays
+
+eval-seeded: sandbox-images ## Seeded suite with the live model (asks before spending)
+	@echo "Seeded suite: 15 tasks x MAX_COST_USD per-run cap (default \$$2.00) = \$$30.00 worst case."
+	@echo "Typical cost per task is lower but unmeasured until the first run."
+	@read -p "Spend up to \$$30 on Anthropic API calls? [y/N] " ok && [ "$$ok" = y ]
+	$(BACKEND) uv run python -m evals.seeded.run --variant full
