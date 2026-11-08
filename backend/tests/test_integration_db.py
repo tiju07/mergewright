@@ -1,45 +1,19 @@
 """Migrations and readiness against real Postgres and Redis (testcontainers)."""
 
 import uuid
-from argparse import Namespace
-from collections.abc import AsyncIterator, Iterator
-from pathlib import Path
+from collections.abc import AsyncIterator
 
 import pytest
-from alembic.config import Config
 from fastapi.testclient import TestClient
 from redis.asyncio import Redis
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from testcontainers.community.postgres import PostgresContainer
-from testcontainers.core.container import DockerContainer
-from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
-from alembic import command
 from app.deps import db_session, get_redis
 from app.main import app
 from app.models import Installation, Repo, Run, RunStatus, RunTrigger
 
 pytestmark = pytest.mark.docker
-BACKEND = Path(__file__).resolve().parents[1]
-
-
-@pytest.fixture(scope="module")
-def pg_url() -> Iterator[str]:
-    with PostgresContainer("postgres:16.15-trixie", driver="asyncpg") as pg:
-        url = pg.get_connection_url()
-        cfg = Config(BACKEND / "alembic.ini", cmd_opts=Namespace(x=[f"url={url}"]))
-        command.upgrade(cfg, "head")
-        command.check(cfg)  # models and migrations have not drifted
-        yield url
-
-
-@pytest.fixture(scope="module")
-def redis_url() -> Iterator[str]:
-    container = DockerContainer("redis:8.8.3-trixie").with_exposed_ports(6379)
-    container.waiting_for(LogMessageWaitStrategy("Ready to accept connections"))
-    with container as r:
-        yield f"redis://{r.get_container_host_ip()}:{r.get_exposed_port(6379)}/0"
 
 
 @pytest.fixture

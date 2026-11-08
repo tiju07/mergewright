@@ -11,7 +11,7 @@ help: ## List targets
 
 up: sandbox-images ## Build and start the full stack (http://localhost:8080)
 	$(COMPOSE) up -d --build --wait
-	@echo "Web: http://localhost:$${CADDY_HTTP_PORT:-8080}  Jaeger: http://localhost:16686  S3 console: http://localhost:9001"
+	@echo "Web: http://localhost:$${CADDY_HTTP_PORT:-8080}  Jaeger: http://localhost:$${JAEGER_HOST_PORT:-16687}  S3 console: http://localhost:9001"
 
 down: ## Stop the stack (volumes kept; add -v manually to wipe data)
 	$(COMPOSE) down

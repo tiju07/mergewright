@@ -25,7 +25,7 @@ open http://localhost:8080
 | postgres, redis | state, queue, pub/sub | 127.0.0.1:5433, 127.0.0.1:6380 |
 | s3 | S3-compatible store for trajectories and patches (RustFS) | console http://localhost:9001 |
 | pypi-proxy, npm-proxy | devpi / verdaccio: the only hosts a sandbox can reach | n/a |
-| otel-collector, jaeger | traces | http://localhost:16686 |
+| otel-collector, jaeger | traces | http://localhost:16687 |
 
 `make help` lists all targets. GitHub App setup: [docs/github-app-setup.md](docs/github-app-setup.md).
 

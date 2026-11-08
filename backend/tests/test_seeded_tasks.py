@@ -14,7 +14,7 @@ TASKS = load_tasks()
 
 
 def _pytest(repo: Path, *args: str) -> int:
-    return subprocess.run(  # noqa: S603 - our own fixture code
+    return subprocess.run(
         [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *args],
         cwd=repo,
         capture_output=True,

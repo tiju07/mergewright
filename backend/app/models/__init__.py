@@ -165,12 +165,16 @@ class Run(Base):
     trajectory_uri: Mapped[str | None] = mapped_column(Text)
     pr_number: Mapped[int | None] = mapped_column(Integer)
     pr_url: Mapped[str | None] = mapped_column(Text)
+    # Follow-up runs (from PR review) push to the existing PR branch instead of opening a new PR.
+    head_branch: Mapped[str | None] = mapped_column(String(200))
+    status_comment_id: Mapped[int | None] = mapped_column(BigInteger)
     failure_reason: Mapped[str | None] = mapped_column(Text)
     scanner_findings: Mapped[list[Any] | None]
     created_at: Mapped[datetime] = _now()
     started_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
+    repo: Mapped[Repo | None] = relationship()
     step_rows: Mapped[list[Step]] = relationship(
         back_populates="run", order_by="Step.idx", cascade="all, delete-orphan"
     )
@@ -195,6 +199,9 @@ class Step(Base):
     created_at: Mapped[datetime] = _now()
 
     run: Mapped[Run] = relationship(back_populates="step_rows")
+
+
+ACTIVE_STATUS_VALUES = tuple(s.value for s in ACTIVE_RUN_STATUSES)
 
 
 class EvalRun(Base):

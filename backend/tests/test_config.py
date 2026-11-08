@@ -4,7 +4,9 @@ from pydantic import ValidationError
 from app.config import PRODUCT_NAME_DEFAULT, Settings
 
 
-def test_defaults_are_bootable_without_secrets() -> None:
+def test_defaults_are_bootable_without_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("GITHUB_WEBHOOK_SECRET", "PRODUCT_NAME", "LLM_MODEL_AGENT"):
+        monkeypatch.delenv(name, raising=False)
     s = Settings(_env_file=None)
     assert s.product_name == PRODUCT_NAME_DEFAULT
     assert s.github_webhook_secret is None
