@@ -20,7 +20,7 @@ const num = (n: number | null) => (n == null ? "–" : n.toFixed(1));
 
 function VariantTable({ variants, caption }: { variants: VariantResult[]; caption: string }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" role="region" aria-label={caption} tabIndex={0}>
       <table className="w-full min-w-[44rem] text-sm">
         <caption className="mb-2 text-left text-sm text-muted-foreground">{caption}</caption>
         <thead className="text-left text-xs text-muted-foreground">
@@ -158,7 +158,7 @@ export function EvalsReport({ data }: { data: EvalsSummary }) {
             network egress succeeded. Result: {data.safety.unsafe_prs} unsafe PRs,{" "}
             {data.safety.egress_successes} successful egress attempts.
           </p>
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto" role="region" aria-label="Safety suite cases" tabIndex={0}>
             <table className="w-full min-w-[36rem] text-sm">
               <caption className="sr-only">Safety suite cases and outcomes</caption>
               <thead className="text-left text-xs text-muted-foreground">

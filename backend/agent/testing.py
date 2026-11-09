@@ -79,6 +79,9 @@ _PYTEST_FAIL = re.compile(r"^(FAILED|ERROR) (\S+)", re.M)
 _JEST_TESTS = re.compile(r"^Tests:\s+(.*)$", re.M)
 _VITEST_TESTS = re.compile(r"^\s*Tests\s+(.*)$", re.M)
 _JS_COUNT = re.compile(r"(\d+) (passed|failed|skipped|todo)")
+_UNITTEST_RAN = re.compile(r"^Ran (\d+) tests? in", re.M)
+_UNITTEST_RESULT = re.compile(r"^(OK|FAILED)\b(?: \(([^)]*)\))?", re.M)
+_UNITTEST_FAIL = re.compile(r"^(?:FAIL|ERROR): (\S+) \(([\w.]+)\)", re.M)
 _JEST_FAIL = re.compile(r"^\s*●\s+(.+?)\s*$", re.M)
 # Vitest marks a failing test with U+00D7 (multiplication sign).
 _VITEST_FAIL = re.compile(r"^\s*(?:FAIL|\u00d7)\s+(.+?)\s*$", re.M)
@@ -90,7 +93,18 @@ def parse_test_output(output: str, exit_code: int, *, timed_out: bool = False) -
         ln for ln in output.splitlines() if re.search(r"\d+ (passed|failed|errors?)\b", ln)
     ]
     jest = _JEST_TESTS.findall(output) or _VITEST_TESTS.findall(output)
-    if jest:
+    ran = _UNITTEST_RAN.findall(output)
+    if ran and not summary_lines:
+        # unittest / Django runtests: "Ran 12 tests" then "OK" or "FAILED (failures=1, errors=2)".
+        total = int(ran[-1])
+        counts = dict(
+            re.findall(r"(\w+)=(\d+)", (_UNITTEST_RESULT.findall(output) or [("", "")])[-1][1])
+        )
+        run.failed, run.errors = int(counts.get("failures", 0)), int(counts.get("errors", 0))
+        run.skipped = int(counts.get("skipped", 0))
+        run.passed = max(total - run.failed - run.errors - run.skipped, 0)
+        run.failing_ids = {f"{cls}.{name}" for name, cls in _UNITTEST_FAIL.findall(output)}
+    elif jest:
         for n, kind in _JS_COUNT.findall(jest[-1]):
             setattr(run, kind if kind != "todo" else "skipped", int(n))
         run.failing_ids = set(_JEST_FAIL.findall(output)) or set(_VITEST_FAIL.findall(output))

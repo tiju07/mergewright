@@ -34,8 +34,8 @@ class SubmitTool(Tool):
         repro = None
         if wf.repro_selector:
             repro, _ = await run_suite(tc, wf.repro_selector)
-        suite, _ = await run_suite(tc, None)
-        cmp = compare_suites(wf.baseline, suite) if wf.baseline else None
+        suite = (await run_suite(tc, None))[0] if wf.suite_check else None
+        cmp = compare_suites(wf.baseline, suite) if wf.baseline and suite else None
         problems = []
         if repro is not None and not repro.ok:
             problems.append(f"reproduction test still fails ({repro.summary()})")
@@ -45,9 +45,9 @@ class SubmitTool(Tool):
             "summary": args.summary,
             "root_cause": args.root_cause,
             "repro": repro.as_dict() if repro else None,
-            "suite": suite.as_dict(),
+            "suite": suite.as_dict() if suite else None,
             "baseline": wf.baseline.as_dict() if wf.baseline else None,
-            "suite_detail": cmp.detail if cmp else suite.summary(),
+            "suite_detail": cmp.detail if cmp else (suite.summary() if suite else "suite not run"),
             "tests_passed": not problems,
         }
         if problems and wf.enforce:

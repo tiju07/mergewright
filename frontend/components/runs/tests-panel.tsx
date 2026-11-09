@@ -75,7 +75,7 @@ export function TestsPanel({ run }: { run: RunDetail }) {
         <h2 id="suite-h" className="mb-3 text-sm font-medium">
           Full suite
         </h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" role="region" aria-label="Test suite results" tabIndex={0}>
           <table className="w-full min-w-[28rem] text-sm">
             <caption className="sr-only">Test suite results before and after the change</caption>
             <thead className="text-left text-xs text-muted-foreground">

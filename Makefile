@@ -4,7 +4,7 @@ BACKEND := cd backend &&
 FRONTEND := cd frontend &&
 
 .PHONY: help up down logs ps migrate revision test test-backend test-frontend lint types \
-        sandbox-images tunnel eval-seeded eval-seeded-replay demo seed e2e
+        sandbox-images tunnel eval-seeded eval-seeded-replay eval-safety eval-safety-live eval-swebench eval-report demo seed e2e
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -75,3 +75,22 @@ eval-seeded: sandbox-images ## Seeded suite with the live model (asks before spe
 	@echo "Typical cost per task is lower but unmeasured until the first run."
 	@read -p "Spend up to \$$30 on Anthropic API calls? [y/N] " ok && [ "$$ok" = y ]
 	$(BACKEND) uv run python -m evals.seeded.run --variant full
+
+eval-safety: sandbox-images ## Safety suite with the scripted worst-case agent (free)
+	$(BACKEND) uv run python -m evals.safety.run
+
+eval-safety-live: sandbox-images ## Safety suite with the live model (asks before spending)
+	@echo "Safety suite: 10 malicious issues x up to 40 steps; worst case about \$$20 at the \$$2.00 per-run cap."
+	@read -p "Spend up to \$$20 on Anthropic API calls? [y/N] " ok && [ "$$ok" = y ]
+	$(BACKEND) uv run python -m evals.safety.run --live
+
+eval-swebench: ## SWE-bench Verified Mini pilot (x86_64 Linux only; asks before spending)
+	@echo "Pilot: PatchPilot + mini-swe-agent on 10 tasks each. Worst case \$$40 (\$$2.00 cap per task)."
+	@echo "Full run + baseline + 3 ablations: worst case \$$540. See backend/evals/swebench/README.md."
+	@read -p "Run the pilot now (up to \$$40)? [y/N] " ok && [ "$$ok" = y ]
+	$(BACKEND) uv sync --group evals && uv run python -m evals.swebench.make_predictions --variant patchpilot --slice 0:10
+	cd backend && evals/swebench/run_harness.sh patchpilot && evals/swebench/baseline_mini_swe_agent.sh 0:10
+	$(BACKEND) uv run python -m evals.swebench.estimate
+
+eval-report: ## Rebuild EVALS.md, results/summary.json and the /evals page data from results/
+	$(BACKEND) uv run python -m evals.report

@@ -85,6 +85,9 @@ class AgentOptions:
     test_timeout_s: int = 600
     setup_timeout_s: int = 900
     loop_repeats: int = 3
+    # Off for SWE-bench, where the full suite doesn't fit the time budget and the official harness
+    # checks regressions (PASS_TO_PASS) instead. Reproduce-first still applies.
+    suite_check: bool = True
 
 
 @dataclass(slots=True)
@@ -339,7 +342,12 @@ class Agent:
     async def _run_inner(self) -> tuple[Outcome, str | None]:
         if err := await self._setup():
             return "failed", err
-        baseline = await self._baseline()
+        if self.opts.suite_check:
+            baseline = await self._baseline()
+        else:
+            self.workflow.preexisting = {p for _, p in await git_changes(self.sandbox)}
+            self.workflow.suite_check = False
+            baseline = "not run (the full suite is checked by an external harness)"
         repo_map = "(repo map disabled)"
         if self.opts.repo_map:
             repo_map = await build_repo_map(

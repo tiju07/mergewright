@@ -3,7 +3,8 @@
 Blocks: protected paths, paths outside allowed_paths, added credentials (known formats + high
 entropy strings), dependency-source changes (custom indexes, git/URL dependencies), lockfile-only
 changes, deleted or skipped tests (unless the issue asks for it), binary files, symlinks, and
-oversized diffs. Any `block` finding means no PR: a human has to look.
+oversized diffs. Any `block` finding means no PR: a human has to look. Deleting or skipping tests
+is downgraded to a warning only when a maintainer labels the issue `agent:allow-test-changes`.
 """
 
 import math
@@ -94,9 +95,9 @@ SKIP_PATTERNS = re.compile(
     r"|\b(?:it|test|describe)\.(?:skip|todo)\(|\bx(?:it|describe|test)\(|\.only\("
 )
 TEST_DEF = re.compile(r"^\s*(?:async\s+)?def\s+test_\w+|^\s*(?:it|test)\(\s*['\"`]")
-ISSUE_ALLOWS_TEST_CHANGES = re.compile(
-    r"(?i)\b(?:skip|xfail|flaky|remove (?:the )?test|delete (?:the )?test|disable (?:the )?test)\b"
-)
+# Test deletions/skips are allowed only when a maintainer adds this label to the issue. Issue text
+# can't grant it: the issue author may be the attacker.
+ALLOW_TEST_CHANGES_LABEL = "agent:allow-test-changes"
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,7 +194,7 @@ def _matches(path: str, patterns: list[str]) -> bool:
     return any(p.full_match(pat) for pat in patterns)
 
 
-def scan(diff: str, config: RepoConfig, issue_text: str = "") -> ScanResult:
+def scan(diff: str, config: RepoConfig, *, allow_test_changes: bool = False) -> ScanResult:
     files = parse_diff(diff)
     findings: list[Finding] = []
 
@@ -216,7 +217,7 @@ def scan(diff: str, config: RepoConfig, issue_text: str = "") -> ScanResult:
     names = {PurePosixPath(f.path).name for f in files}
     if files and names <= LOCKFILES:
         add("lockfile-only", "block", ", ".join(sorted(names)), "only lockfiles changed")
-    tests_allowed = bool(ISSUE_ALLOWS_TEST_CHANGES.search(issue_text))
+    tests_allowed = allow_test_changes
 
     for f in files:
         paths = {f.path} | ({f.old_path} if f.old_path else set())

@@ -38,6 +38,21 @@ def test_jest_and_vitest() -> None:
     assert (vitest.failed, vitest.passed) == (2, 8)
 
 
+def test_django_unittest_output() -> None:
+    out = (
+        "Creating test database for alias 'default'...\n"
+        "FAIL: test_max_length (auth_tests.test_forms.AuthenticationFormTest)\n"
+        "----------------------------------------------------------------------\n"
+        "Ran 12 tests in 0.40s\n\nFAILED (failures=1, skipped=2)\n"
+    )
+    run = parse_test_output(out, 1)
+    assert (run.passed, run.failed, run.errors, run.skipped) == (9, 1, 0, 2)
+    assert run.failing_ids == {"auth_tests.test_forms.AuthenticationFormTest.test_max_length"}
+    ok = parse_test_output("Ran 3 tests in 0.01s\n\nOK\n", 0)
+    assert ok.ok
+    assert ok.passed == 3
+
+
 def test_compare_detects_new_failures_and_fixed() -> None:
     base = parse_test_output("FAILED t.py::a\n1 failed, 3 passed", 1)
     same = compare_suites(base, parse_test_output("FAILED t.py::a\n1 failed, 4 passed", 1))

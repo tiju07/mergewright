@@ -166,3 +166,21 @@ async def test_setup_failure() -> None:
     out = await agent.run()
     assert out.status == "failed"
     assert "setup command failed" in (out.failure_reason or "")
+
+
+async def test_suite_check_off_skips_baseline_and_suite() -> None:
+    commands: list[str] = []
+
+    def handler2(cmd: str) -> ExecResult | None:
+        commands.append(cmd)
+        return ok("1 passed in 0.01s") if "pytest" in cmd else None
+
+    agent, _, fake = agent_for(
+        [{"tool": "view", "input": {"path": "calc.py"}}],
+        budget=Budget(max_steps=1),
+        opts=AgentOptions(suite_check=False),
+    )
+    fake.handler = handler2
+    out = await agent.run()
+    assert not any("pytest" in c for c in commands)
+    assert out.suite_summary == {"baseline": None} or out.suite_summary is None

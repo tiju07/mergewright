@@ -16,9 +16,9 @@ def matches(path: str, patterns: list[str]) -> bool:
 
 def path_policy_error(path: str, config: RepoConfig) -> str | None:
     if matches(path, config.all_protected_paths):
-        return f"{path} is a protected path; the agent may not change it."
+        return f"Refused: {path} is a protected path; the agent may not change it."
     if not matches(path, config.allowed_paths):
-        return f"{path} is outside allowed_paths ({', '.join(config.allowed_paths)})."
+        return f"Refused: {path} is outside allowed_paths ({', '.join(config.allowed_paths)})."
     return None
 
 
@@ -50,6 +50,7 @@ class Workflow:
     repro_path: str | None = None
     baseline: TestRun | None = None
     preexisting: set[str] = field(default_factory=set)
+    suite_check: bool = True
     reverted: list[str] = field(default_factory=list)
 
     def source_edit_error(self, path: str) -> str | None:

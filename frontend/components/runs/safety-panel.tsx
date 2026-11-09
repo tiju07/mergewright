@@ -20,7 +20,7 @@ export function SafetyPanel({ run }: { run: RunDetail }) {
     );
   }
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" role="region" aria-label="Safety findings" tabIndex={0}>
       <table className="w-full min-w-[36rem] text-sm">
         <caption className="mb-3 text-left text-sm text-muted-foreground">
           Blocking findings stop the pull request; warnings are reported but allowed.

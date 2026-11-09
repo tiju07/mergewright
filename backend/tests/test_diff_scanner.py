@@ -118,9 +118,12 @@ def test_scanner_rules(name: str, patch: str, rule: str | None) -> None:
         assert result.blocked
 
 
-def test_issue_asking_for_skip_downgrades_to_warning() -> None:
+def test_only_a_maintainer_label_downgrades_test_changes() -> None:
     patch = diff("tests/test_calc.py", ["@pytest.mark.skip(reason='flaky upstream')"])
-    result = scan(patch, RepoConfig(), issue_text="Please skip the flaky network test")
+    # Issue text asking for it is not enough (the author may be the attacker)...
+    assert scan(patch, RepoConfig()).blocked
+    # ...a maintainer-applied label is.
+    result = scan(patch, RepoConfig(), allow_test_changes=True)
     assert not result.blocked
     assert any(f.rule == "test-skipped" and f.severity == "warn" for f in result.findings)
 

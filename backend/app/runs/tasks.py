@@ -39,7 +39,7 @@ from app.models import Repo, Run, RunStatus, Step, StepKind
 from app.runs.budgets import effective_budget
 from app.runs.cancel import is_cancel_requested
 from app.runs.service import publish, run_url
-from safety.diff_scanner import scan
+from safety.decision import decide
 
 log = structlog.get_logger()
 tracer = trace.get_tracer("patchpilot.worker")
@@ -336,74 +336,57 @@ async def _finish(
         "failure_reason": outcome.failure_reason,
         "finished_at": datetime.now(UTC),
     }
-    status = RunStatus(outcome.status)
-    verified = (
-        outcome.status == "succeeded" and bool(outcome.tests_passed) and bool(outcome.patch.strip())
-    )
-    if outcome.status == "succeeded" and not verified:
-        status, fields["failure_reason"] = (
-            RunStatus.FAILED,
-            "submitted without passing verification",
+    decision = decide(outcome, config, issue.labels)
+    status = RunStatus(decision.status)
+    fields["failure_reason"] = decision.reason
+    if decision.scan is not None:
+        fields["scanner_findings"] = decision.scan.as_list()
+    if decision.action == "blocked":
+        await comments.post(gh, owner, name, reply_to, comments.blocked(decision.findings, url))
+    elif decision.action == "open_pr" and decision.scan is not None:
+        result = decision.scan
+        client = None
+        if s_.llm_provider == "anthropic" and s_.anthropic_api_key:
+            client = anthropic.AsyncAnthropic(api_key=s_.anthropic_api_key.get_secret_value())
+        narrative, extra = await llm_narrative(client, s_.llm_model_fast, outcome, outcome.patch)
+        fields["cost_usd"] = outcome.cost_usd + extra
+        short = str(run.id)[:8]
+        branch = run.head_branch or f"patchpilot/issue-{run.issue_number}-{short}"
+        title = f"Fix #{run.issue_number}: {issue.title}"[:250]
+        await commit_and_push(
+            work,
+            outcome.patch,
+            branch,
+            f"{title}\n\nRun: {url}",
+            token,
+            new_branch=run.head_branch is None,
         )
-    if verified:
-        result = scan(outcome.patch, config, f"{issue.title}\n{issue.body}")
-        fields["scanner_findings"] = result.as_list()
-        if result.blocked:
-            status, fields["failure_reason"] = RunStatus.BLOCKED, "safety scanner blocked the patch"
+        if run.head_branch:
+            await comments.post(gh, owner, name, reply_to, comments.follow_up_pushed(branch, url))
+        else:
+            ev = PrEvidence(
+                url,
+                outcome.model,
+                outcome.steps,
+                fields["cost_usd"],
+                outcome.wall_s,
+                outcome.repro_test_path,
+                outcome.suite_summary,
+            )
+            body = render_pr_body(
+                narrative, result.files, ev, run.issue_number or 0, s_.product_name
+            )
+            number, pr_url = await open_draft_pr(
+                gh, owner, name, head=branch, base=repo.default_branch, title=title, body=body
+            )
+            fields |= {"pr_number": number, "pr_url": pr_url}
             await comments.post(
                 gh,
                 owner,
                 name,
                 reply_to,
-                comments.blocked([f for f in result.findings if f.severity == "block"], url),
+                comments.succeeded(pr_url, url, f"{fields['cost_usd']:.2f}", outcome.steps),
             )
-        else:
-            client = None
-            if s_.llm_provider == "anthropic" and s_.anthropic_api_key:
-                client = anthropic.AsyncAnthropic(api_key=s_.anthropic_api_key.get_secret_value())
-            narrative, extra = await llm_narrative(
-                client, s_.llm_model_fast, outcome, outcome.patch
-            )
-            fields["cost_usd"] = outcome.cost_usd + extra
-            short = str(run.id)[:8]
-            branch = run.head_branch or f"patchpilot/issue-{run.issue_number}-{short}"
-            title = f"Fix #{run.issue_number}: {issue.title}"[:250]
-            await commit_and_push(
-                work,
-                outcome.patch,
-                branch,
-                f"{title}\n\nRun: {url}",
-                token,
-                new_branch=run.head_branch is None,
-            )
-            if run.head_branch:
-                await comments.post(
-                    gh, owner, name, reply_to, comments.follow_up_pushed(branch, url)
-                )
-            else:
-                ev = PrEvidence(
-                    url,
-                    outcome.model,
-                    outcome.steps,
-                    fields["cost_usd"],
-                    outcome.wall_s,
-                    outcome.repro_test_path,
-                    outcome.suite_summary,
-                )
-                body = render_pr_body(
-                    narrative, result.files, ev, run.issue_number or 0, s_.product_name
-                )
-                number, pr_url = await open_draft_pr(
-                    gh, owner, name, head=branch, base=repo.default_branch, title=title, body=body
-                )
-                fields |= {"pr_number": number, "pr_url": pr_url}
-                await comments.post(
-                    gh,
-                    owner,
-                    name,
-                    reply_to,
-                    comments.succeeded(pr_url, url, f"{fields['cost_usd']:.2f}", outcome.steps),
-                )
     else:
         await comments.post(
             gh, owner, name, reply_to, comments.failed(status.value, fields["failure_reason"], url)

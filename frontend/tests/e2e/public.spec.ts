@@ -29,9 +29,11 @@ test.describe("public pages", () => {
     await expect(page.getByRole("heading", { name: "Sign in to see your runs" })).toBeVisible();
   });
 
-  test("evals shows an honest empty state and method", async ({ page }) => {
+  test("evals shows only measured results, with method and limitations", async ({ page }) => {
     await page.goto("/evals");
-    await expect(page.getByRole("heading", { name: "No published results yet" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Safety suite" })).toBeVisible();
+    await expect(page.getByText("scripted worst-case agent", { exact: false }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Limitations" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Method" })).toBeVisible();
     await expectAccessible(page, "evals");
   });
