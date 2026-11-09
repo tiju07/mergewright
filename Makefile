@@ -4,7 +4,7 @@ BACKEND := cd backend &&
 FRONTEND := cd frontend &&
 
 .PHONY: help up down logs ps migrate revision test test-backend test-frontend lint types \
-        sandbox-images tunnel eval-seeded eval-seeded-replay
+        sandbox-images tunnel eval-seeded eval-seeded-replay demo seed e2e
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -13,8 +13,23 @@ up: sandbox-images ## Build and start the full stack (http://localhost:8080)
 	$(COMPOSE) up -d --build --wait
 	@echo "Web: http://localhost:$${CADDY_HTTP_PORT:-8080}  Jaeger: http://localhost:$${JAEGER_HOST_PORT:-16687}  S3 console: http://localhost:9001"
 
+DEMO := $(COMPOSE) -f docker-compose.yml -f docker-compose.demo.yml
+
+secrets/demo-app.pem:
+	mkdir -p secrets && openssl genrsa -out $@ 2048 2>/dev/null
+
+demo: sandbox-images secrets/demo-app.pem ## Start the stack in local demo mode (fake GitHub, recorded LLM)
+	$(DEMO) up -d --build --wait
+
+seed: demo ## Run five demo issues end to end through real sandboxes (no paid calls)
+	$(DEMO) --profile seed run --rm seed
+	@echo "Sign in at http://localhost:$${CADDY_HTTP_PORT:-8080} (demo mode signs you in as 'demo')"
+
+e2e: seed ## Playwright end-to-end tests against the demo stack
+	cd frontend && E2E_BASE_URL=http://localhost:$${CADDY_HTTP_PORT:-8080} pnpm e2e
+
 down: ## Stop the stack (volumes kept; add -v manually to wipe data)
-	$(COMPOSE) down
+	$(COMPOSE) -f docker-compose.yml -f docker-compose.demo.yml down
 
 logs: ## Follow logs
 	$(COMPOSE) logs -f --tail=100
@@ -40,8 +55,9 @@ lint: ## Lint and type-check everything
 	$(BACKEND) uv run ruff check . && uv run ruff format --check . && uv run mypy app tests
 	$(FRONTEND) pnpm lint && pnpm typecheck
 
-types: ## Regenerate the OpenAPI schema consumed by the frontend
-	$(BACKEND) uv run python -c "import json; from app.main import app; print(json.dumps(app.openapi(), indent=2))" > ../frontend/openapi.json
+types: ## Regenerate the OpenAPI schema and the typed frontend client (CI fails on drift)
+	$(BACKEND) uv run python -c "import json; from app.main import app; print(json.dumps(app.openapi(), indent=2, sort_keys=True))" > ../frontend/openapi.json
+	$(FRONTEND) pnpm types
 
 sandbox-images: ## Build sandbox base images
 	docker build -f sandbox-images/python.Dockerfile -t patchpilot-sandbox-python:latest sandbox-images

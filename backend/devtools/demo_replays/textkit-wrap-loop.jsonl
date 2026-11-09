@@ -1,0 +1,7 @@
+{"tool": "search", "input": {"pattern": "def wrap"}}
+{"tool": "view", "input": {"path": "textkit/strings.py", "start": 18, "end": 32}}
+{"tool": "edit", "input": {"path": "tests/test_strings.py", "old_str": "def test_wrap_splits_on_words():", "new_str": "def test_wrap_default_width():\n    assert wrap(\"the quick brown fox\") == [\"the quick brown fox\"]\n\n\ndef test_wrap_splits_on_words():"}}
+{"tool": "run_tests", "input": {"selector": "tests/test_strings.py::test_wrap_default_width"}}
+{"tool": "edit", "input": {"path": "textkit/strings.py", "old_str": "def wrap(text, width=8):", "new_str": "def wrap(text, width=80):"}}
+{"text": "Whitespace mismatch? Retrying.", "tool": "edit", "input": {"path": "textkit/strings.py", "old_str": "def wrap(text, width=8):", "new_str": "def wrap(text, width=80):"}}
+{"tool": "edit", "input": {"path": "textkit/strings.py", "old_str": "def wrap(text, width=8):", "new_str": "def wrap(text, width=80):"}}

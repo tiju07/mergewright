@@ -1,0 +1,17 @@
+# Demo/e2e only: same routes as production plus the fake GitHub under /fakegh.
+{$SITE_ADDRESS:http://localhost}
+
+encode zstd gzip
+
+handle_path /fakegh/* {
+	reverse_proxy fake-github:9999
+}
+
+@backend path /api/* /github/* /health /ready
+handle @backend {
+	reverse_proxy api:8000
+}
+
+handle {
+	reverse_proxy web:3000
+}

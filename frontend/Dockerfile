@@ -9,7 +9,10 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --froze
 
 FROM base AS build
 ARG NEXT_PUBLIC_PRODUCT_NAME=PatchPilot
-ENV NEXT_PUBLIC_PRODUCT_NAME=$NEXT_PUBLIC_PRODUCT_NAME NEXT_TELEMETRY_DISABLED=1
+# Baked in at build time: metadata URLs and the CSP (headers are compiled into the build).
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:8080
+ENV NEXT_PUBLIC_PRODUCT_NAME=$NEXT_PUBLIC_PRODUCT_NAME NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
+    NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build

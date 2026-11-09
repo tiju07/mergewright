@@ -7,7 +7,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_COMPILE_BYTECODE=1 UV_LINK_M
 # git: the worker clones repos and applies patches outside the sandbox.
 RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
     && rm -rf /var/lib/apt/lists/*
-RUN useradd --create-home --uid 10001 app
+# /demo: demo-mode volume mount point, owned by the app user so the volume inherits it.
+RUN useradd --create-home --uid 10001 app && mkdir /demo && chown app /demo
 WORKDIR /srv
 
 FROM base AS build

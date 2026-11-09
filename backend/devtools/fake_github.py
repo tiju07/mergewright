@@ -6,13 +6,17 @@ end-to-end compose profile (`uvicorn devtools.fake_github:app`). Never deployed.
 State is seeded and inspected through /_fake/* endpoints.
 """
 
+import asyncio
 import base64
+import os
 import time
+from collections.abc import Awaitable, Callable
+from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlencode
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse, RedirectResponse
+from fastapi.responses import JSONResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
 
@@ -29,9 +33,24 @@ class FakeState(BaseModel):
     tokens_issued: int = 0
 
 
-def create_app(state: FakeState | None = None) -> FastAPI:
+def create_app(state: FakeState | None = None, state_file: Path | None = None) -> FastAPI:
+    """`state_file` (demo mode) persists state across restarts; tests keep it in memory."""
     app = FastAPI(title="fake-github")
+    if state is None and state_file is not None and state_file.exists():
+        state = FakeState.model_validate_json(state_file.read_text())
     app.state.fake = state or FakeState()
+
+    if state_file is not None:
+
+        @app.middleware("http")
+        async def persist(
+            request: Request, call_next: Callable[[Request], Awaitable[Response]]
+        ) -> Response:
+            response = await call_next(request)
+            if request.method != "GET":
+                data = request.app.state.fake.model_dump_json()
+                await asyncio.to_thread(state_file.write_text, data)
+            return response
 
     def st(request: Request) -> FakeState:
         s: FakeState = request.app.state.fake
@@ -202,4 +221,5 @@ def create_app(state: FakeState | None = None) -> FastAPI:
     return app
 
 
-app = create_app()
+_state_file = os.environ.get("FAKE_GITHUB_STATE_FILE")
+app = create_app(state_file=Path(_state_file) if _state_file else None)

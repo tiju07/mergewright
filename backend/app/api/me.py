@@ -3,7 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 
 from app.auth import Session, optional_session
-from app.config import Settings, get_settings
+from app.config import Settings, get_settings, public_github_url
 from app.schemas import MeOut, UserOut
 
 router = APIRouter(prefix="/api", tags=["me"])
@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api", tags=["me"])
 
 def install_url(settings: Settings) -> str | None:
     slug = settings.github_app_slug
-    return f"{settings.github_web_url}/apps/{slug}/installations/new" if slug else None
+    return f"{public_github_url(settings)}/apps/{slug}/installations/new" if slug else None
 
 
 @router.get("/me")

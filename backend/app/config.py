@@ -28,6 +28,8 @@ class Settings(BaseSettings):
     session_secret: SecretStr | None = None
     github_api_url: str = "https://api.github.com"
     github_web_url: str = "https://github.com"
+    # Browser-facing GitHub URL (OAuth authorize, install links); differs only in demo/e2e mode.
+    github_web_public_url: str | None = None
     # Where the worker clones from and pushes to; tests point this at local bare repos.
     github_git_url: str = "https://github.com"
     trigger_label: str = "agent:attempt"
@@ -73,6 +75,10 @@ class Settings(BaseSettings):
 
     otel_exporter_otlp_endpoint: str | None = None
     log_level: str = "INFO"
+
+
+def public_github_url(s: Settings) -> str:
+    return s.github_web_public_url or s.github_web_url
 
 
 @lru_cache

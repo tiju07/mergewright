@@ -1,0 +1,59 @@
+# Local demo / e2e mode: the real stack against a fake GitHub and recorded LLM turns.
+#   make seed   (or: docker compose -f docker-compose.yml -f docker-compose.demo.yml ...)
+# Never use this file in production: it replaces GitHub and the model with local fakes.
+
+x-demo-env: &demo-env
+  GITHUB_APP_ID: "1"
+  GITHUB_APP_SLUG: patchpilot-demo
+  GITHUB_PRIVATE_KEY_PATH: /secrets/demo-app.pem
+  GITHUB_WEBHOOK_SECRET: demo-webhook-secret
+  GITHUB_CLIENT_ID: demo-client
+  GITHUB_CLIENT_SECRET: demo-client-secret
+  SESSION_SECRET: demo-session-secret-not-for-production-use-0123456789
+  GITHUB_API_URL: http://fake-github:9999
+  GITHUB_WEB_URL: http://fake-github:9999
+  GITHUB_WEB_PUBLIC_URL: http://localhost:${CADDY_HTTP_PORT:-8080}/fakegh
+  GITHUB_GIT_URL: file:///demo/remotes
+  LLM_PROVIDER: replay
+  LLM_REPLAY_DIR: /demo/replays
+  PUBLIC_DEMO_REPO: demo-org/textkit
+  PUBLIC_BASE_URL: http://localhost:${CADDY_HTTP_PORT:-8080}
+
+services:
+  fake-github:
+    image: patchpilot-backend:dev
+    command: ["uvicorn", "devtools.fake_github:app", "--host", "0.0.0.0", "--port", "9999"]
+    environment:
+      FAKE_GITHUB_STATE_FILE: /demo/fake-github-state.json
+    volumes: [demo-data:/demo]
+    networks: [core, edge]
+
+  caddy:
+    volumes:
+      - ./deploy/caddy/Caddyfile.demo:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+
+  api:
+    environment: *demo-env
+
+  worker:
+    environment: *demo-env
+    volumes:
+      - ./secrets:/secrets:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - demo-data:/demo
+
+  seed:
+    image: patchpilot-backend:dev
+    profiles: [seed]
+    command: ["python", "-m", "devtools.seed_demo"]
+    environment:
+      <<: *demo-env
+      DEMO_DIR: /demo
+    volumes: [demo-data:/demo]
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [core]
+
+volumes:
+  demo-data: {}

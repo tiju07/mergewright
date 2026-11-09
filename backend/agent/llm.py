@@ -5,6 +5,7 @@ keeps thinking blocks valid (Claude 5.5 models reject replayed thinking after a 
 Compaction therefore restarts the transcript from a summary instead of trimming it in place.
 """
 
+import asyncio
 import json
 from collections.abc import Sequence
 from dataclasses import dataclass, field
@@ -303,7 +304,8 @@ class ReplaySession:
     """Replays recorded turns in order, ignoring inputs: CI and offline demos make no paid calls.
 
     File format (JSONL): one object per turn, {"tool": name, "input": {...}} plus optional "text",
-    "usage" ({input_tokens, output_tokens, cache_read_tokens, cache_write_tokens}) and "model".
+    "usage" ({input_tokens, output_tokens, cache_read_tokens, cache_write_tokens}), "model" and
+    "delay_ms" (simulated model latency, for demos of live streaming).
     A line {"summary": "..."} answers the next summarize() call.
     """
 
@@ -327,6 +329,8 @@ class ReplaySession:
             return LLMTurn(None, "(replay exhausted)", Usage(), self.model, "end_turn")
         row = self.turns[self._i]
         self._i += 1
+        if delay := row.get("delay_ms"):
+            await asyncio.sleep(delay / 1000)
         usage = Usage(**row.get("usage", {}))
         call = (
             ToolCall(f"replay-{self._i}", row["tool"], dict(row.get("input", {})))

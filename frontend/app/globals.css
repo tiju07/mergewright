@@ -1,8 +1,100 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Tokens. Cool neutrals, one cobalt accent. Status colours are always paired with an icon and a
+ * label in the UI, never colour alone. Every text/background pair below meets WCAG AA (>= 4.5:1).
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #fcfcfd;
+  --foreground: #16181d;
+  --card: #ffffff;
+  --card-foreground: #16181d;
+  --popover: #ffffff;
+  --popover-foreground: #16181d;
+  --primary: #2e5bda;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f3f6;
+  --secondary-foreground: #16181d;
+  --muted: #f2f3f6;
+  --muted-foreground: #5b6270;
+  --accent: #eef1fb;
+  --accent-foreground: #1d3f9e;
+  --destructive: #c42b2b;
+  --border: #e2e5ea;
+  --input: #d5d9e0;
+  --ring: #2e5bda;
+  --radius: 0.5rem;
+
+  --ok: #17733f;
+  --ok-bg: #e7f5ec;
+  --bad: #b42323;
+  --bad-bg: #fcebeb;
+  --warn: #8a5600;
+  --warn-bg: #fdf3e1;
+  --blocked: #a6420a;
+  --blocked-bg: #fdeee4;
+  --live: #2e5bda;
+  --live-bg: #eaf0fd;
+  --idle: #5b6270;
+  --idle-bg: #f2f3f6;
+  --diff-add: #e6f4eb;
+  --diff-add-strong: #c4e8d1;
+  --diff-del: #fbeaea;
+  --diff-del-strong: #f3c9c9;
+
+  --chart-1: #2e5bda;
+  --chart-2: #8a95a8;
+  --chart-3: #17733f;
+  --chart-4: #8a5600;
+  --chart-5: #b42323;
+}
+
+.dark {
+  --background: #101318;
+  --foreground: #e8ebf0;
+  --card: #161a20;
+  --card-foreground: #e8ebf0;
+  --popover: #1a1f26;
+  --popover-foreground: #e8ebf0;
+  --primary: #7c9bff;
+  --primary-foreground: #0d1630;
+  --secondary: #1d222a;
+  --secondary-foreground: #e8ebf0;
+  --muted: #1d222a;
+  --muted-foreground: #a0a8b6;
+  --accent: #1c2540;
+  --accent-foreground: #b9c9ff;
+  --destructive: #ff7b7b;
+  --border: #2a303a;
+  --input: #353c48;
+  --ring: #7c9bff;
+
+  --ok: #5fd39a;
+  --ok-bg: #12291d;
+  --bad: #ff8a8a;
+  --bad-bg: #331616;
+  --warn: #f2bd5a;
+  --warn-bg: #2e2412;
+  --blocked: #ffa36b;
+  --blocked-bg: #33200f;
+  --live: #8fabff;
+  --live-bg: #1a2442;
+  --idle: #a0a8b6;
+  --idle-bg: #1d222a;
+  --diff-add: #11291b;
+  --diff-add-strong: #1b4a2f;
+  --diff-del: #2e1414;
+  --diff-del-strong: #5a2323;
+
+  --chart-1: #7c9bff;
+  --chart-2: #6b7586;
+  --chart-3: #5fd39a;
+  --chart-4: #f2bd5a;
+  --chart-5: #ff8a8a;
 }
 
 @theme inline {
@@ -10,17 +102,136 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ok: var(--ok);
+  --color-ok-bg: var(--ok-bg);
+  --color-bad: var(--bad);
+  --color-bad-bg: var(--bad-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-blocked: var(--blocked);
+  --color-blocked-bg: var(--blocked-bg);
+  --color-live: var(--live);
+  --color-live-bg: var(--live-bg);
+  --color-idle: var(--idle);
+  --color-idle-bg: var(--idle-bg);
+  --color-diff-add: var(--diff-add);
+  --color-diff-add-strong: var(--diff-add-strong);
+  --color-diff-del: var(--diff-del);
+  --color-diff-del-strong: var(--diff-del-strong);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv11";
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  code,
+  kbd,
+  pre,
+  samp {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), system-ui, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Shiki tokens carry the light colour inline and the dark one as --shiki-dark. */
+.dark .shiki span[style] {
+  color: var(--shiki-dark) !important;
+}
+
+/* react-diff-view: tokens instead of its default palette. */
+.diff {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  table-layout: fixed;
+}
+.diff-gutter-col {
+  width: 3.25rem;
+}
+.diff-gutter {
+  padding: 0 0.5rem;
+  text-align: right;
+  color: var(--muted-foreground);
+  user-select: none;
+  cursor: default;
+}
+.diff-code {
+  padding: 0 0.75rem;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+.diff-code-insert,
+.diff-gutter-insert {
+  background: var(--diff-add);
+}
+.diff-code-delete,
+.diff-gutter-delete {
+  background: var(--diff-del);
+}
+.diff-code-edit {
+  background: var(--diff-add-strong);
+}
+.diff-code-delete .diff-code-edit {
+  background: var(--diff-del-strong);
+}
+.diff-hunk-header {
+  background: var(--muted);
+  color: var(--muted-foreground);
+}
+.diff-hunk-header-content {
+  padding: 0.25rem 0.75rem;
+}
+.diff-gutter-omit,
+.diff-code-omit {
+  background: var(--muted);
 }

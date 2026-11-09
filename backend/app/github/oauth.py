@@ -13,7 +13,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth import COOKIE, Session, create_session, destroy_session, require_csrf_header
-from app.config import Settings, get_settings
+from app.config import Settings, get_settings, public_github_url
 from app.deps import db_session, get_redis
 from app.github.app_auth import http_transport
 from app.models import User
@@ -53,7 +53,7 @@ async def login(
             "allow_signup": "false",
         }
     )
-    return RedirectResponse(f"{settings.github_web_url}/login/oauth/authorize?{query}", 302)
+    return RedirectResponse(f"{public_github_url(settings)}/login/oauth/authorize?{query}", 302)
 
 
 @router.get("/github/callback")
