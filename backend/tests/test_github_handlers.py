@@ -209,3 +209,12 @@ async def test_public_demo_repo_runs_are_public(deps) -> None:  # type: ignore[n
     await handle_event(d, "issues", payload)
     (run,) = await runs()
     assert run.is_public
+
+
+async def test_replay_mode_labels_runs_honestly(deps, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    d, _, gh = deps
+    d.settings = d.settings.model_copy(update={"llm_provider": "replay"})
+    gh.permissions["acme/widgets:alice"] = "write"
+    await handle_event(d, "issues", gp.labeled())
+    (run,) = await runs()
+    assert run.model == "recorded replay (no LLM)"

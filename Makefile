@@ -4,7 +4,7 @@ BACKEND := cd backend &&
 FRONTEND := cd frontend &&
 
 .PHONY: help up down logs ps migrate revision test test-backend test-frontend lint types \
-        sandbox-images tunnel eval-seeded eval-seeded-replay eval-safety eval-safety-live eval-swebench eval-report demo seed e2e
+        sandbox-images tunnel eval-seeded eval-seeded-replay eval-safety eval-safety-live eval-swebench eval-report demo seed e2e deploy backup destroy
 
 help: ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-16s %s\n", $$1, $$2}'
@@ -94,3 +94,17 @@ eval-swebench: ## SWE-bench Verified Mini pilot (x86_64 Linux only; asks before 
 
 eval-report: ## Rebuild EVALS.md, results/summary.json and the /evals page data from results/
 	$(BACKEND) uv run python -m evals.report
+
+DEPLOY_SSH := ssh $${DEPLOY_USER:-patchpilot}@$${DEPLOY_HOST:?set DEPLOY_HOST}
+
+deploy: ## Deploy a tag to the VM: make deploy VERSION=v1.0.0 DEPLOY_HOST=...
+	$(DEPLOY_SSH) "cd /opt/patchpilot && deploy/deploy.sh $(VERSION)"
+
+backup: ## Take a database backup on the VM now
+	$(DEPLOY_SSH) "/opt/patchpilot/deploy/backup.sh"
+
+destroy: ## Stop the deployment and DELETE its data on the VM (asks first); then delete the VM itself
+	@echo "This stops every service on $$DEPLOY_HOST and deletes all volumes: database, artifacts, caches."
+	@read -p "Type the host name to confirm: " h && [ "$$h" = "$$DEPLOY_HOST" ]
+	$(DEPLOY_SSH) "cd /opt/patchpilot && docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v --remove-orphans"
+	@echo "Data removed. Delete the VM with your provider's CLI; see docs/deploy.md (Tear-down)."

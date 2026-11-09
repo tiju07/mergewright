@@ -35,6 +35,7 @@ WEBHOOKS = Counter("patchpilot_webhooks_total", "Webhook deliveries", ["event", 
 DEDUPE_TTL_S = 7 * 24 * 3600
 COMMAND = re.compile(r"^/agent\s+(attempt|stop)\b(.*)$", re.I | re.M)
 BRANCH_PREFIX = "patchpilot/"
+REPLAY_MODEL_LABEL = "recorded replay (no LLM)"
 
 
 def verify_signature(secret: str, body: bytes, signature: str | None) -> bool:
@@ -267,6 +268,8 @@ async def _trigger(
             )
             return "refused: daily budget"
         model = d.settings.llm_model_hard if hard else d.settings.llm_model_agent
+        if d.settings.llm_provider == "replay":
+            model = REPLAY_MODEL_LABEL  # demo mode: never claim a model that didn't run
         repo_id = repo.id  # the rollback on a lost race expires `repo`
         run = await create_run(
             s,

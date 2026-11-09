@@ -11,7 +11,9 @@ FROM base AS build
 ARG NEXT_PUBLIC_PRODUCT_NAME=PatchPilot
 # Baked in at build time: metadata URLs and the CSP (headers are compiled into the build).
 ARG NEXT_PUBLIC_SITE_URL=http://localhost:8080
+ARG NEXT_PUBLIC_INSTALL_URL=/repos
 ENV NEXT_PUBLIC_PRODUCT_NAME=$NEXT_PUBLIC_PRODUCT_NAME NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
+    NEXT_PUBLIC_INSTALL_URL=$NEXT_PUBLIC_INSTALL_URL \
     NEXT_TELEMETRY_DISABLED=1
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .

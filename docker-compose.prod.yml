@@ -1,0 +1,59 @@
+# Production overrides: one x86_64 VM, Caddy with automatic HTTPS, images from GHCR, no host ports
+# except 80/443, restart policies. Use: docker compose -f docker-compose.yml -f docker-compose.prod.yml
+x-restart: &restart
+  restart: unless-stopped
+
+services:
+  caddy:
+    <<: *restart
+    ports: !override
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS to your domain, e.g. patchpilot.example.com}
+
+  web:
+    <<: *restart
+    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/patchpilot}-web:${VERSION:?set VERSION}
+
+  migrate:
+    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/patchpilot}-backend:${VERSION}
+
+  api:
+    <<: *restart
+    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/patchpilot}-backend:${VERSION}
+    deploy:
+      resources:
+        limits: { cpus: "1.0", memory: 1g }
+
+  worker:
+    <<: *restart
+    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/patchpilot}-backend:${VERSION}
+
+  postgres:
+    <<: *restart
+    ports: !reset []
+
+  redis:
+    <<: *restart
+    ports: !reset []
+    command: ["redis-server", "--appendonly", "yes"]
+
+  s3:
+    <<: *restart
+    ports: !reset []
+
+  pypi-proxy:
+    <<: *restart
+    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/patchpilot}-devpi:${VERSION}
+
+  npm-proxy:
+    <<: *restart
+
+  otel-collector:
+    <<: *restart
+
+  jaeger:
+    <<: *restart
+    ports: !reset []
