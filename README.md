@@ -89,7 +89,8 @@ flowchart LR
 ```
 
 Details, data model and request flow: [ARCHITECTURE.md](ARCHITECTURE.md). Threat model:
-[SECURITY.md](SECURITY.md).
+[SECURITY.md](SECURITY.md). Developer notes (what's built where, how each feature works, gotchas):
+[docs/dev/](docs/dev/README.md).
 
 ## Design decisions
 
