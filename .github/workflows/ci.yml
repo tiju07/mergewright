@@ -96,7 +96,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with: { node-version: 24, cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml }
       - run: cd frontend && pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium webkit
-      - run: DOCKER_GID=$(getent group docker | cut -d: -f3) make seed
+      - run: |
+          DOCKER_GID=$(getent group docker | cut -d: -f3) make seed
       - name: Wait for the seeded runs to finish
         run: |
           for i in $(seq 1 60); do
@@ -143,7 +144,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: docker compose config --quiet
-      - run: DOCKER_GID=$(getent group docker | cut -d: -f3) docker compose up -d --build --wait
+      - run: |
+          DOCKER_GID=$(getent group docker | cut -d: -f3) docker compose up -d --build --wait
       - run: curl -fsS http://localhost:8080/ready && curl -fsS http://localhost:8080/ | grep -q Mergewright
       - if: failure()
         run: docker compose logs --tail=200
