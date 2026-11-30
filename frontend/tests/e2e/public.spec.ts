@@ -6,8 +6,13 @@ test.describe("public pages", () => {
   test("landing: hero, demo, sections; accessible in both themes", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("tested draft pull request");
-    await expect(page.getByRole("link", { name: "Install on GitHub" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "How a run works" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Explore the app" }).first()).toHaveAttribute(
+      "href",
+      "/runs",
+    );
+    await expect(
+      page.getByRole("heading", { name: "From a labelled issue to a draft pull request" }),
+    ).toBeVisible();
     await expectNoHorizontalScroll(page);
     await expectAccessible(page, "landing light");
     await setTheme(page, "dark");
@@ -41,7 +46,7 @@ test.describe("public pages", () => {
   test("unknown routes get the 404 page", async ({ page }) => {
     const res = await page.goto("/definitely-not-here");
     expect(res?.status()).toBe(404);
-    await expect(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This page does not exist" })).toBeVisible();
   });
 
   test("320 px wide has no horizontal page scroll", async ({ page }) => {

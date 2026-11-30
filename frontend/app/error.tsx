@@ -2,28 +2,29 @@
 
 import { RefreshCw } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/design-system";
 
 export default function ErrorPage({
   error,
-  retry,
+  reset,
 }: {
   error: Error & { digest?: string };
-  retry: () => void;
+  reset: () => void;
 }) {
   return (
-    <div
-      role="alert"
-      className="mx-auto flex max-w-xl flex-1 flex-col items-start justify-center gap-4 px-4 py-24"
-    >
-      <h1 className="text-2xl font-semibold tracking-tight">Something went wrong on this page</h1>
-      <p className="text-muted-foreground">
-        The rest of the app still works. Retry, and if it keeps happening, report it with this reference:
-        <span className="ml-1 font-mono text-sm">{error.digest ?? "client error"}</span>
-      </p>
-      <Button onClick={() => retry()} className="h-11 sm:h-9">
-        <RefreshCw aria-hidden="true" /> Retry
-      </Button>
-    </div>
+    <main id="main" role="alert" className="container-x grid min-h-dvh place-items-center py-16">
+      <div className="grid max-w-md gap-4">
+        <h1 className="text-2xl tracking-tight">Something went wrong on this page</h1>
+        <p className="text-fg-2">
+          The rest of the app still works. Retry, and if it keeps happening, report it with this reference:{" "}
+          <span className="font-mono text-sm">{error.digest ?? "client error"}</span>
+        </p>
+        <div>
+          <Button onClick={() => reset()} leading={<RefreshCw className="size-4" aria-hidden />}>
+            Retry
+          </Button>
+        </div>
+      </div>
+    </main>
   );
 }

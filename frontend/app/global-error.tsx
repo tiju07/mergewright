@@ -1,43 +1,30 @@
 "use client";
 
+import "./globals.css";
+
+/** Last-resort boundary: replaces the root layout, so it brings its own <html>. */
 export default function GlobalError({
   error,
-  retry,
+  reset,
 }: {
   error: Error & { digest?: string };
-  retry: () => void;
+  reset: () => void;
 }) {
-  // Replaces the root layout, so it can't rely on providers, fonts or the stylesheet.
   return (
-    <html lang="en">
-      <body
-        style={{
-          fontFamily: "system-ui, sans-serif",
-          margin: 0,
-          padding: "4rem 1rem",
-          background: "#fcfcfd",
-          color: "#16181d",
-        }}
-      >
-        <main role="alert" style={{ maxWidth: "36rem", margin: "0 auto" }}>
-          <h1 style={{ fontSize: "1.5rem" }}>The app failed to load</h1>
-          <p style={{ color: "#5b6270" }}>
-            Reload to try again. Reference: <code>{error.digest ?? "client error"}</code>
+    <html lang="en" data-accent="violet">
+      <body className="grid min-h-dvh place-items-center px-6">
+        <main id="main" className="max-w-md text-center">
+          <h1 className="text-2xl tracking-tight">The app hit an unexpected error</h1>
+          <p className="mt-3 text-fg-muted">
+            Reload to try again. If it keeps happening, the reference below helps find it.
           </p>
+          {error.digest && <p className="mt-2 font-mono text-xs text-fg-muted">Reference {error.digest}</p>}
           <button
             type="button"
-            onClick={() => retry()}
-            style={{
-              minHeight: 44,
-              padding: "0 1rem",
-              borderRadius: 8,
-              border: 0,
-              background: "#2e5bda",
-              color: "#fff",
-              fontSize: "1rem",
-            }}
+            onClick={reset}
+            className="mt-6 rounded-md bg-accent px-4 py-2 text-sm font-medium text-accent-fg"
           >
-            Retry
+            Try again
           </button>
         </main>
       </body>

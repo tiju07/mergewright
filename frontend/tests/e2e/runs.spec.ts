@@ -17,7 +17,7 @@ test.describe("signed-in flows", () => {
   });
 
   test("runs list → run detail → diff, tests, safety, PR link", async ({ page }, info) => {
-    await expect(page.getByRole("table", { name: "Runs" })).toBeVisible();
+    await expect(page.getByRole("searchbox", { name: "Search runs" })).toBeVisible();
     await expectAccessible(page, "runs list");
     await openRun(page, "slugify(None) crashes");
 

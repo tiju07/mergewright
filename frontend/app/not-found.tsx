@@ -1,21 +1,37 @@
+import { mode } from "app-mode";
 import Link from "next/link";
 
-import { Button } from "@/components/ui/button";
+import { AboutMeLink, ButtonLink } from "@/components/marketing/links";
+import { Logo } from "@/design-system";
+import { pageMetadata } from "@/lib/metadata";
+import { PRODUCT_NAME } from "@/lib/site";
+
+export const metadata = pageMetadata({ title: "Page not found", path: "/404/", index: false });
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex max-w-xl flex-1 flex-col items-start justify-center gap-4 px-4 py-24">
-      <p className="text-sm text-muted-foreground">404</p>
-      <h1 className="text-2xl font-semibold tracking-tight">This page doesn't exist</h1>
-      <p className="text-muted-foreground">Check the address, or start from the runs list.</p>
-      <div className="flex gap-2">
-        <Button asChild className="h-11 sm:h-9">
-          <Link href="/runs">Go to runs</Link>
-        </Button>
-        <Button asChild variant="outline" className="h-11 sm:h-9">
-          <Link href="/">Home</Link>
-        </Button>
-      </div>
+    <div className="flex min-h-dvh flex-col">
+      <header className="container-x flex h-14 items-center">
+        <Link href="/" aria-label={`${PRODUCT_NAME} home`} className="rounded-sm">
+          <Logo name={PRODUCT_NAME} />
+        </Link>
+      </header>
+      <main id="main" className="container-x grid flex-1 place-items-center py-16">
+        <div className="grid max-w-md justify-items-center gap-4 text-center">
+          <span className="label">404</span>
+          <h1 className="text-3xl tracking-tight">This page does not exist</h1>
+          <p className="text-pretty text-fg-2">
+            The link may be old, or the address mistyped. Start from the home page or open the workspace.
+          </p>
+          <div className="mt-2 flex flex-wrap justify-center gap-3">
+            <ButtonLink href="/">Home</ButtonLink>
+            <ButtonLink href={mode.paths.runs} variant="outline">
+              Explore the app
+            </ButtonLink>
+          </div>
+          <AboutMeLink className="mt-4 inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg" />
+        </div>
+      </main>
     </div>
   );
 }

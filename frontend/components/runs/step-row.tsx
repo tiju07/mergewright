@@ -2,9 +2,9 @@ import { forwardRef, type ComponentPropsWithoutRef } from "react";
 
 import { StepIcon } from "@/components/runs/step-icon";
 import { describeStep, stepOutcome } from "@/components/runs/step-meta";
-import type { Step } from "@/lib/api/client";
+import { cn } from "@/design-system";
+import type { Step } from "@/lib/api/types";
 import { formatMs, formatTokens } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 type StepLike = Pick<
   Step,
@@ -25,6 +25,8 @@ interface Props extends ComponentPropsWithoutRef<"button"> {
   isLast?: boolean;
 }
 
+const OUTCOME = { success: "text-success", danger: "text-danger", neutral: "" } as const;
+
 /** One stop on the run's path: icon on the rail, what happened, how long, how many tokens. */
 export const StepRow = forwardRef<HTMLButtonElement, Props>(function StepRow(
   { step, selected, isLast, className, ...rest },
@@ -36,48 +38,49 @@ export const StepRow = forwardRef<HTMLButtonElement, Props>(function StepRow(
     <button
       ref={ref}
       type="button"
-      data-selected={selected || undefined}
       aria-current={selected ? "step" : undefined}
       className={cn(
-        "group relative grid w-full grid-cols-[2rem_1fr] gap-x-2 rounded-md px-2 py-2 text-left outline-none",
-        "min-h-11 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
-        selected && "bg-accent hover:bg-accent",
+        "group relative grid min-h-11 w-full grid-cols-[2rem_1fr] gap-x-2 rounded-md px-2 py-2 text-left",
+        "transition-colors duration-100 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent",
+        selected && "bg-accent-soft hover:bg-accent-soft",
         className,
       )}
       {...rest}
     >
-      {/* rail */}
-      {!isLast && (
-        <span aria-hidden="true" className="absolute left-[1.5rem] top-9 bottom-[-0.5rem] w-px bg-border" />
-      )}
+      {!isLast && <span aria-hidden className="absolute top-9 bottom-[-0.5rem] left-[1.5rem] w-px bg-line" />}
       <span
         className={cn(
-          "relative z-10 mt-0.5 flex size-7 items-center justify-center rounded-full border bg-background",
-          quiet ? "text-muted-foreground" : "text-foreground",
-          outcome?.tone === "bad" && "border-bad/40 text-bad",
-          outcome?.tone === "ok" && "border-ok/40 text-ok",
-          selected && "border-primary text-primary",
+          "relative z-10 mt-0.5 grid size-7 place-items-center rounded-full border border-line bg-bg",
+          quiet ? "text-fg-muted" : "text-fg",
+          outcome?.tone === "danger" && "border-danger/40 text-danger",
+          outcome?.tone === "success" && "border-success/40 text-success",
+          selected && "border-accent text-accent-ink",
         )}
       >
         <StepIcon step={step} className="size-3.5" />
       </span>
       <span className="min-w-0">
         <span
-          className={cn("block truncate text-sm", quiet ? "text-muted-foreground" : "font-mono text-[13px]")}
-        >
-          {describeStep(step) || (step.kind === "system" ? "Runtime" : "…")}
-        </span>
-        <span className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-          {outcome && (
-            <span
-              className={cn(outcome.tone === "ok" ? "text-ok" : outcome.tone === "bad" ? "text-bad" : "")}
-            >
-              {outcome.text}
-            </span>
+          className={cn(
+            "block truncate",
+            quiet
+              ? cn("text-[13px]", selected ? "text-fg-2" : "text-fg-muted")
+              : "font-mono text-[13px] text-fg",
           )}
-          {step.duration_ms != null && <span>{formatMs(step.duration_ms)}</span>}
+        >
+          {describeStep(step) || (step.kind === "system" ? "Runtime" : "Thinking")}
+        </span>
+        {/* On the selected row's accent tint, muted text falls below AA; the body colour passes. */}
+        <span
+          className={cn(
+            "mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs",
+            selected ? "text-fg-2" : "text-fg-muted",
+          )}
+        >
+          {outcome && <span className={OUTCOME[outcome.tone]}>{outcome.text}</span>}
+          {step.duration_ms != null && <span className="tabular">{formatMs(step.duration_ms)}</span>}
           {step.kind === "tool" && (step.input_tokens ?? 0) + (step.output_tokens ?? 0) > 0 && (
-            <span>
+            <span className="tabular">
               {formatTokens(step.input_tokens)} in / {formatTokens(step.output_tokens)} out
             </span>
           )}

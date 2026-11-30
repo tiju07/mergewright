@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": ["./*"],
+      "app-mode": ["./lib/mode/full.tsx"]
     }
   },
   "include": [

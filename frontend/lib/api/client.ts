@@ -1,23 +1,9 @@
 import createClient, { type Middleware } from "openapi-fetch";
 
-import type { components, paths } from "./schema";
+import type { paths } from "./schema";
+import { ApiError } from "./types";
 
-export type RunSummary = components["schemas"]["RunSummary"];
-export type RunDetail = components["schemas"]["RunDetail"];
-export type Step = components["schemas"]["StepOut"];
-export type RunStatus = components["schemas"]["RunStatus"];
-export type Repo = components["schemas"]["RepoOut"];
-export type Me = components["schemas"]["MeOut"];
-export type Finding = components["schemas"]["Finding"];
-
-export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+/** HTTP client for the full-stack build only. The static demo never imports this file. */
 
 const csrf: Middleware = {
   onRequest({ request }) {

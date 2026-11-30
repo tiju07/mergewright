@@ -6,3 +6,7 @@ pnpm-lock.yaml
 playwright-report
 test-results
 .lighthouseci
+design-system
+out
+tests/e2e-static/artifacts
+fixtures/sources.ts

@@ -44,3 +44,6 @@ next-env.d.ts
 playwright-report/
 test-results/
 .lighthouseci/
+
+# Static demo build and its test output
+tests/e2e-static/artifacts/

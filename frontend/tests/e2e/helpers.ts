@@ -36,9 +36,10 @@ export async function signIn(page: Page, next = "/runs"): Promise<void> {
 }
 
 export async function setTheme(page: Page, theme: "light" | "dark"): Promise<void> {
-  await page.evaluate((t) => localStorage.setItem("theme", t), theme);
+  // Foundry theme: the saved choice is applied to <html data-theme> before first paint.
+  await page.evaluate((t) => localStorage.setItem("foundry-theme", t), theme);
   await page.reload();
-  await expect(page.locator("html")).toHaveClass(new RegExp(theme === "dark" ? "dark" : "light"));
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
 }
 
 export async function shot(page: Page, info: TestInfo, name: string): Promise<void> {
@@ -90,6 +91,7 @@ export async function openRun(page: Page, title: string): Promise<void> {
   await page.getByRole("searchbox", { name: "Search runs" }).fill(title);
   await page
     .getByRole("link", { name: new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")) })
+    .filter({ visible: true })
     .first()
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(title);

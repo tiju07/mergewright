@@ -11,7 +11,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import type { Step } from "@/lib/api/client";
+import type { Step } from "@/lib/api/types";
 
 export const TOOL_ICON: Record<string, LucideIcon> = {
   search: Search,
@@ -60,18 +60,23 @@ export function describeStep(step: Pick<Step, "kind" | "tool" | "args" | "output
   }
 }
 
-/** Outcome shown at the end of the row: tests summary, exit code or nothing. */
+export type OutcomeTone = "success" | "danger" | "neutral";
+
+/** Outcome shown under the row: tests summary, a refusal, an error, or nothing. */
 export function stepOutcome(step: Pick<Step, "tool" | "exit_code" | "output_preview">): {
   text: string;
-  tone: "ok" | "bad" | "idle";
+  tone: OutcomeTone;
 } | null {
   const first = (step.output_preview ?? "").split("\n")[0] ?? "";
   if (step.tool === "run_tests" || step.tool === "submit") {
     if (/^(PASSED|Submitted)/.test(first))
-      return { text: first.replace(/^Submitted\.\s*/, "Accepted. "), tone: "ok" };
-    if (/^(FAILED|Rejected|TIMED OUT|NO TESTS)/.test(first)) return { text: first, tone: "bad" };
+      return { text: first.replace(/^Submitted\.\s*/, "Accepted. "), tone: "success" };
+    if (/^(FAILED|Rejected|TIMED OUT|NO TESTS)/.test(first)) return { text: first, tone: "danger" };
   }
-  if (first.startsWith("Refused")) return { text: "Refused by policy", tone: "bad" };
-  if (step.exit_code != null && step.exit_code !== 0) return { text: `exit ${step.exit_code}`, tone: "bad" };
+  if (first.startsWith("Refused")) return { text: "Refused by policy", tone: "danger" };
+  if (step.tool === "edit" && first.startsWith("old_str "))
+    return { text: "Edit did not apply", tone: "danger" };
+  if (step.exit_code != null && step.exit_code !== 0 && step.tool !== "search")
+    return { text: `exit ${step.exit_code}`, tone: "danger" };
   return null;
 }

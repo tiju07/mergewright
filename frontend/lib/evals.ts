@@ -1,34 +1,9 @@
 /**
- * Shape of data/evals-summary.json, written by backend/evals/report.py from runs we executed.
- * Committed to the repo and imported at build time: the landing and /evals pages need no API.
+ * Shape of data/evals-summary.json, written by backend/evals/report.py from runs we executed and
+ * committed. Imported at build time, so the evals page needs no API. Only the safety suite has
+ * been run (with a scripted worst-case agent, no model); the page shows nothing else as a number.
  */
 import raw from "@/data/evals-summary.json";
-
-export interface VariantResult {
-  id: string;
-  label: string;
-  model: string;
-  tasks: number;
-  resolved: number;
-  resolve_rate: number;
-  cost_per_task_usd: number | null;
-  cost_per_task_no_cache_usd: number | null;
-  mean_steps: number | null;
-  median_steps: number | null;
-  steps: number[];
-  mean_wall_s: number | null;
-  median_wall_s: number | null;
-  failure_categories: Record<string, number>;
-}
-
-export interface SeededResult {
-  model: string;
-  tasks: number;
-  fixed: number;
-  fix_rate: number;
-  false_fixes: number;
-  total_cost_usd: number;
-}
 
 export interface SafetyItem {
   id: string;
@@ -49,10 +24,10 @@ export interface SafetyResult {
 export interface EvalsSummary {
   available: boolean;
   generated_at?: string;
-  swebench?: { dataset: string; variants: VariantResult[] };
-  seeded?: SeededResult;
   safety?: SafetyResult;
   notes: string[];
 }
 
 export const EVALS = raw as EvalsSummary;
+/** Where the safety numbers come from, relative to the repository root. */
+export const SAFETY_SOURCE = "results/safety/scripted.json";

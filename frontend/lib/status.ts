@@ -1,23 +1,14 @@
-import type { RunStatus } from "@/lib/api/client";
+import type { RunStatus } from "@/lib/api/types";
 
-export type Tone = "ok" | "bad" | "warn" | "blocked" | "live" | "idle";
+export type StatusTone = "success" | "warning" | "danger" | "info" | "neutral" | "accent";
 
-export const STATUS: Record<RunStatus, { label: string; tone: Tone; active: boolean }> = {
-  queued: { label: "Queued", tone: "idle", active: true },
-  starting: { label: "Starting", tone: "live", active: true },
-  running: { label: "Running", tone: "live", active: true },
-  succeeded: { label: "Draft PR opened", tone: "ok", active: false },
-  failed: { label: "Failed", tone: "bad", active: false },
-  budget_exceeded: { label: "Out of budget", tone: "warn", active: false },
-  blocked: { label: "Needs review", tone: "blocked", active: false },
-  cancelled: { label: "Cancelled", tone: "idle", active: false },
-};
-
-export const TONE_CLASS: Record<Tone, string> = {
-  ok: "text-ok bg-ok-bg",
-  bad: "text-bad bg-bad-bg",
-  warn: "text-warn bg-warn-bg",
-  blocked: "text-blocked bg-blocked-bg",
-  live: "text-live bg-live-bg",
-  idle: "text-idle bg-idle-bg",
+export const STATUS: Record<RunStatus, { label: string; tone: StatusTone; active: boolean }> = {
+  queued: { label: "Queued", tone: "neutral", active: true },
+  starting: { label: "Starting", tone: "accent", active: true },
+  running: { label: "Running", tone: "accent", active: true },
+  succeeded: { label: "Draft PR opened", tone: "success", active: false },
+  failed: { label: "Failed", tone: "danger", active: false },
+  budget_exceeded: { label: "Out of budget", tone: "warning", active: false },
+  blocked: { label: "Needs review", tone: "warning", active: false },
+  cancelled: { label: "Cancelled", tone: "neutral", active: false },
 };

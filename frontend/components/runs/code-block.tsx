@@ -2,55 +2,73 @@
 
 import { useEffect, useState, type CSSProperties } from "react";
 
+import { cn } from "@/design-system";
 import { parseAnsi, type AnsiColor } from "@/lib/ansi";
-import { cn } from "@/lib/utils";
 
 const ANSI_CLASS: Record<AnsiColor, string> = {
-  red: "text-bad",
-  green: "text-ok",
-  yellow: "text-warn",
-  blue: "text-live",
-  magenta: "text-blocked",
-  cyan: "text-live",
-  dim: "text-muted-foreground",
+  red: "text-danger",
+  green: "text-success",
+  yellow: "text-warning",
+  blue: "text-info",
+  magenta: "text-accent-ink",
+  cyan: "text-info",
+  dim: "text-fg-muted",
 };
 
-const EXT_LANG: Record<string, string> = {
+const EXT_LANG: Record<string, Lang> = {
   py: "python",
-  ts: "typescript",
-  tsx: "tsx",
-  js: "javascript",
-  jsx: "jsx",
-  mjs: "javascript",
   json: "json",
   yml: "yaml",
   yaml: "yaml",
-  toml: "toml",
-  md: "markdown",
-  sh: "bash",
   diff: "diff",
 };
+type Lang = "python" | "json" | "yaml" | "diff";
 
-export function langForPath(path: string | undefined): string | undefined {
+export function langForPath(path: string | undefined): Lang | undefined {
   const ext = path?.split(".").pop()?.toLowerCase();
   return ext ? EXT_LANG[ext] : undefined;
 }
 
 type Token = { content: string; style?: CSSProperties };
 
-async function highlight(code: string, lang: string): Promise<Token[][]> {
-  // Loaded on demand: Shiki and its grammars never ship in the initial bundle.
-  const { codeToTokens } = await import("shiki");
-  const { tokens } = await codeToTokens(code, {
-    lang: lang as "python",
-    themes: { light: "github-light", dark: "github-dark" },
+let highlighter: Promise<import("shiki/core").HighlighterCore> | null = null;
+
+/**
+ * Loaded on demand with the JavaScript regex engine and four grammars: no WebAssembly (so the CSP
+ * needs no wasm-unsafe-eval) and Shiki never ships in the initial bundle. The high-contrast GitHub
+ * themes keep comments above 4.5:1 on both Foundry canvases.
+ */
+function getHighlighter() {
+  highlighter ??= Promise.all([import("shiki/core"), import("shiki/engine/javascript")]).then(([core, js]) =>
+    core.createHighlighterCore({
+      engine: js.createJavaScriptRegexEngine(),
+      themes: [
+        import("shiki/dist/themes/github-light-high-contrast.mjs"),
+        import("shiki/dist/themes/github-dark-high-contrast.mjs"),
+      ],
+      langs: [
+        import("shiki/dist/langs/python.mjs"),
+        import("shiki/dist/langs/json.mjs"),
+        import("shiki/dist/langs/yaml.mjs"),
+        import("shiki/dist/langs/diff.mjs"),
+      ],
+    }),
+  );
+  return highlighter;
+}
+
+async function highlight(code: string, lang: Lang): Promise<Token[][]> {
+  const h = await getHighlighter();
+  const { tokens } = h.codeToTokens(code, {
+    lang,
+    themes: { light: "github-light-high-contrast", dark: "github-dark-high-contrast" },
   });
   return tokens.map((line) => line.map((t) => ({ content: t.content, style: t.htmlStyle as CSSProperties })));
 }
 
 interface Props {
   code: string;
-  lang?: string;
+  lang?: Lang;
   className?: string;
   label: string;
   maxHeight?: string;
@@ -84,8 +102,8 @@ export function CodeBlock({ code, lang, className, label, maxHeight = "32rem" }:
       aria-label={label}
       style={{ maxHeight }}
       className={cn(
-        "shiki overflow-auto rounded-md border bg-muted/50 p-3 font-mono text-xs leading-relaxed",
-        "focus-visible:ring-2 focus-visible:ring-ring",
+        "shiki overflow-auto rounded-lg border border-line bg-bg-subtle p-3 font-mono text-xs leading-relaxed text-fg-2",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         className,
       )}
     >

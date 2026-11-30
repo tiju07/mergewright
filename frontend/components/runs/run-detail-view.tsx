@@ -1,8 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw, WifiOff } from "lucide-react";
+import { mode } from "app-mode";
+import { WifiOff } from "lucide-react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useEffect, useMemo, useReducer, useState } from "react";
 
 import { BudgetMeters } from "@/components/runs/budget-meters";
@@ -14,19 +16,20 @@ import { StepDetail } from "@/components/runs/step-detail";
 import { StepTimeline } from "@/components/runs/step-timeline";
 import { SummaryPanel } from "@/components/runs/summary-panel";
 import { TestsPanel } from "@/components/runs/tests-panel";
-import { Button } from "@/components/ui/button";
-import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ApiError, fetchText } from "@/lib/api/client";
+import { Dialog } from "@/components/workspace/dialog";
+import { LoadError } from "@/components/workspace/states";
+import { Skeleton, Tabs, buttonClass } from "@/design-system";
+import { ApiError } from "@/lib/api/types";
 import { useIsDesktop, useIsMobile } from "@/lib/hooks/use-media-query";
 import { useRun } from "@/lib/hooks/use-run";
 import { initialReplay, intervalFor, replayReducer } from "@/lib/replay";
 import { STATUS } from "@/lib/status";
 
 const DiffView = dynamic(() => import("@/components/runs/diff-view"), {
-  loading: () => <p className="text-sm text-muted-foreground">Loading diff viewer…</p>,
+  loading: () => <Skeleton className="h-64 w-full" />,
 });
+
+type Tab = "timeline" | "diff" | "tests" | "summary" | "safety";
 
 export function RunDetailView({ runId }: { runId: string }) {
   const { run, steps, stream, announcement } = useRun(runId);
@@ -34,7 +37,7 @@ export function RunDetailView({ runId }: { runId: string }) {
   const mobile = useIsMobile();
   const [selected, setSelected] = useState<number | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
-  const [tab, setTab] = useState("timeline");
+  const [tab, setTab] = useState<Tab>("timeline");
   const allSteps = useMemo(() => steps.data ?? [], [steps.data]);
   const finished = run.data ? !STATUS[run.data.status].active : false;
 
@@ -55,26 +58,35 @@ export function RunDetailView({ runId }: { runId: string }) {
 
   const patch = useQuery({
     queryKey: ["patch", runId],
-    queryFn: () => fetchText(`/api/runs/${runId}/patch`),
+    queryFn: () => mode.data.getPatch(runId),
     enabled: tab === "diff" && Boolean(run.data?.has_patch),
     staleTime: Infinity,
   });
 
   if (run.isPending || steps.isPending) return <RunDetailSkeleton />;
-  if (run.isError) {
-    const notFound = run.error instanceof ApiError && run.error.status === 404;
+  if (run.isError || steps.isError) {
+    const error = (run.error ?? steps.error)!;
+    const notFound = error instanceof ApiError && error.status === 404;
     return (
-      <div className="mx-auto flex max-w-xl flex-col items-start gap-3 px-4 py-16">
-        <h1 className="text-xl font-semibold">{notFound ? "Run not found" : "Couldn't load this run"}</h1>
-        <p className="text-muted-foreground">
-          {notFound
-            ? "It doesn't exist, or it's on a repository your GitHub account can't see. Sign in with an account that has access."
-            : run.error.message}
-        </p>
-        {!notFound && (
-          <Button onClick={() => void run.refetch()}>
-            <RefreshCw aria-hidden="true" /> Retry
-          </Button>
+      <div className="mx-auto grid max-w-xl justify-items-start gap-3 px-4 py-16">
+        <h1 className="text-xl tracking-tight">{notFound ? "Run not found" : "Couldn't load this run"}</h1>
+        {notFound ? (
+          <>
+            <p className="text-fg-2">
+              {mode.isDemo
+                ? "The demo workspace has no run with this address."
+                : "It doesn't exist, or it's on a repository your GitHub account can't see. Sign in with an account that has access."}
+            </p>
+            <Link href={mode.paths.runs} className={buttonClass("outline", "md")}>
+              Back to runs
+            </Link>
+          </>
+        ) : (
+          <LoadError
+            what="the run"
+            error={error}
+            onRetry={() => void Promise.all([run.refetch(), steps.refetch()])}
+          />
         )}
       </div>
     );
@@ -90,7 +102,7 @@ export function RunDetailView({ runId }: { runId: string }) {
     <div className="flex h-full min-h-0 flex-col gap-3">
       {finished && allSteps.length > 0 && <ReplayControls state={replay} dispatch={dispatch} />}
       {visible.length === 0 ? (
-        <p className="px-2 py-6 text-sm text-muted-foreground">
+        <p className="px-2 py-6 text-sm text-fg-muted">
           {finished
             ? "Press play to replay the run step by step."
             : "Waiting for the first step. Setup and the baseline test run come first."}
@@ -102,117 +114,84 @@ export function RunDetailView({ runId }: { runId: string }) {
           onSelect={setSelected}
           onOpen={open}
           live={!finished}
-          className={desktop ? "min-h-0 flex-1 overflow-y-auto" : "max-h-[70dvh] overflow-y-auto"}
+          className={desktop ? "min-h-0 flex-1 overflow-y-auto" : undefined}
         />
       )}
     </div>
   );
 
+  const tabs: { id: Tab; label: string; count?: number }[] = [
+    { id: "timeline", label: "Timeline", count: allSteps.length },
+    { id: "diff", label: "Diff" },
+    { id: "tests", label: "Tests" },
+    { id: "summary", label: "Summary" },
+    { id: "safety", label: "Safety", count: data.scanner_findings?.length || undefined },
+  ];
+
   return (
-    <div className="mx-auto flex w-full max-w-screen-2xl flex-1 flex-col gap-5 px-4 py-6 sm:px-6">
+    <div className="mx-auto grid w-full max-w-[1400px] gap-5 px-4 py-6 sm:px-6">
       <RunHeader run={data} />
       <BudgetMeters run={data} />
       {stream === "reconnecting" && (
-        <p role="status" className="flex items-center gap-2 text-sm text-warn">
-          <WifiOff className="size-4" aria-hidden="true" /> Reconnecting… new steps will catch up
-          automatically.
+        <p role="status" className="flex items-center gap-2 text-sm text-warning">
+          <WifiOff className="size-4" aria-hidden /> Reconnecting. New steps will catch up automatically.
         </p>
       )}
       <div aria-live="polite" className="sr-only">
         {announcement}
       </div>
-      <Tabs value={tab} onValueChange={setTab} className="flex min-h-0 flex-1 flex-col gap-4">
-        <div className="sticky top-14 z-30 -mx-4 overflow-x-auto border-b bg-background px-4 py-2 sm:static sm:mx-0 sm:border-0 sm:p-0">
-          <TabsList aria-label="Run views">
-            <TabsTrigger value="timeline" className="min-h-11 sm:min-h-8">
-              Timeline
-            </TabsTrigger>
-            <TabsTrigger value="diff" className="min-h-11 sm:min-h-8">
-              Diff
-            </TabsTrigger>
-            <TabsTrigger value="tests" className="min-h-11 sm:min-h-8">
-              Tests
-            </TabsTrigger>
-            <TabsTrigger value="summary" className="min-h-11 sm:min-h-8">
-              Summary
-            </TabsTrigger>
-            <TabsTrigger value="safety" className="min-h-11 sm:min-h-8">
-              Safety
-            </TabsTrigger>
-          </TabsList>
+      <div className="grid min-w-0 gap-4">
+        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0 [&::-webkit-scrollbar]:hidden">
+          <Tabs items={tabs} value={tab} onChange={setTab} label="Run views" className="min-w-max" />
         </div>
-        <TabsContent value="timeline" className="min-h-0 flex-1">
-          {desktop ? (
-            <ResizablePanelGroup
-              orientation="horizontal"
-              className="h-[calc(100dvh-20rem)] min-h-[28rem] rounded-md border"
-            >
-              <ResizablePanel defaultSize="42%" minSize="28%" className="p-2">
-                {timeline}
-              </ResizablePanel>
-              <ResizableHandle withHandle />
-              <ResizablePanel defaultSize="58%" minSize="30%">
-                <div className="h-full overflow-y-auto p-4">
+        <div role="tabpanel" aria-label={tabs.find((t) => t.id === tab)?.label} className="min-w-0">
+          {tab === "timeline" &&
+            (desktop ? (
+              <div className="grid h-[calc(100dvh-19rem)] min-h-[30rem] grid-cols-[minmax(0,42fr)_minmax(0,58fr)] overflow-hidden rounded-lg border border-line bg-surface">
+                <div className="min-h-0 border-r border-line p-2">{timeline}</div>
+                <div className="min-h-0 overflow-y-auto p-5">
                   {current ? (
                     <StepDetail runId={runId} step={current} />
                   ) : (
-                    <p className="text-sm text-muted-foreground">
-                      Select a step to see its arguments and output.
-                    </p>
+                    <p className="text-sm text-fg-muted">Select a step to see its arguments and output.</p>
                   )}
                 </div>
-              </ResizablePanel>
-            </ResizablePanelGroup>
-          ) : (
-            <>
-              {timeline}
-              <Sheet open={sheetOpen && current !== null} onOpenChange={setSheetOpen}>
-                <SheetContent
-                  side={mobile ? "bottom" : "right"}
-                  className={mobile ? "h-[100dvh] max-h-[100dvh]" : "w-full sm:max-w-xl"}
+              </div>
+            ) : (
+              <>
+                {timeline}
+                <Dialog
+                  open={sheetOpen && current !== null}
+                  onClose={() => setSheetOpen(false)}
+                  placement={mobile ? "bottom" : "right"}
+                  title={`Step ${current ? allSteps.indexOf(current) + 1 : ""} of ${allSteps.length}`}
+                  description="Arguments and output"
                 >
-                  <SheetHeader>
-                    <SheetTitle>
-                      Event {current ? allSteps.indexOf(current) + 1 : ""} of {allSteps.length}
-                    </SheetTitle>
-                    <SheetDescription>Arguments and output</SheetDescription>
-                  </SheetHeader>
-                  <div className="min-h-0 overflow-y-auto px-4 pb-6">
+                  <div className="px-5 pt-2 pb-6">
                     {current && <StepDetail runId={runId} step={current} />}
                   </div>
-                </SheetContent>
-              </Sheet>
-            </>
-          )}
-        </TabsContent>
-        <TabsContent value="diff">
-          {!data.has_patch ? (
-            <p className="text-sm text-muted-foreground">
-              No patch yet. It appears here when the run finishes.
-            </p>
-          ) : patch.isPending ? (
-            <p className="text-sm text-muted-foreground">Loading patch…</p>
-          ) : patch.isError ? (
-            <p role="alert" className="text-sm text-bad">
-              Couldn't load the patch.{" "}
-              <Button variant="link" className="h-auto p-0" onClick={() => void patch.refetch()}>
-                Retry
-              </Button>
-            </p>
-          ) : (
-            <DiffView patch={patch.data} />
-          )}
-        </TabsContent>
-        <TabsContent value="tests">
-          <TestsPanel run={data} />
-        </TabsContent>
-        <TabsContent value="summary">
-          <SummaryPanel run={data} steps={allSteps} />
-        </TabsContent>
-        <TabsContent value="safety">
-          <SafetyPanel run={data} />
-        </TabsContent>
-      </Tabs>
+                </Dialog>
+              </>
+            ))}
+          {tab === "diff" &&
+            (!data.has_patch ? (
+              <p className="text-sm text-fg-muted">
+                {finished
+                  ? "This run did not produce a patch."
+                  : "No patch yet. It appears here when the run finishes."}
+              </p>
+            ) : patch.isPending ? (
+              <Skeleton className="h-64 w-full" />
+            ) : patch.isError ? (
+              <LoadError what="the patch" error={patch.error} onRetry={() => void patch.refetch()} />
+            ) : (
+              <DiffView patch={patch.data} />
+            ))}
+          {tab === "tests" && <TestsPanel run={data} />}
+          {tab === "summary" && <SummaryPanel run={data} steps={allSteps} />}
+          {tab === "safety" && <SafetyPanel run={data} />}
+        </div>
+      </div>
     </div>
   );
 }

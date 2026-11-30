@@ -1,143 +1,111 @@
-"use client";
-
-import { createColumnHelper, tableFeatures, useTable } from "@tanstack/react-table";
-import { useWindowVirtualizer } from "@tanstack/react-virtual";
+import { mode } from "app-mode";
 import { GitPullRequestDraft } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
 
 import { StatusBadge } from "@/components/runs/status-badge";
-import type { RunSummary } from "@/lib/api/client";
+import { Simulated } from "@/components/workspace/sim";
+import { TBody, TD, TH, THead, TR } from "@/design-system";
+import type { RunSummary } from "@/lib/api/types";
 import { formatCost, formatDuration, formatRelative } from "@/lib/format";
 
-const features = tableFeatures({});
-const helper = createColumnHelper<typeof features, RunSummary>();
-const columns = helper.columns([
-  helper.accessor("issue_title", { id: "issue", header: "Issue" }),
-  helper.accessor("status", { header: "Status" }),
-  helper.accessor("steps", { header: "Steps" }),
-  helper.accessor("cost_usd", { header: "Cost" }),
-  helper.accessor("wall_s", { header: "Duration" }),
-  helper.accessor("pr_url", { header: "Pull request" }),
-]);
-
-// One grid template for header and rows; on phones each row becomes a two-line card.
-const GRID =
-  "grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 md:grid-cols-[minmax(0,1fr)_10rem_4.5rem_5.5rem_6rem_7rem] md:items-center md:gap-y-0";
-
-interface Props {
-  runs: RunSummary[];
-  hasMore: boolean;
-  loadingMore: boolean;
-  onLoadMore: () => void;
-  /** Accessible name of the table. */
-  label: string;
+function PrCell({ run }: { run: RunSummary }) {
+  if (run.pr_number == null) return <span className="text-fg-muted">None</span>;
+  const body = (
+    <>
+      <GitPullRequestDraft aria-hidden className="size-4" /> #{run.pr_number}
+    </>
+  );
+  return run.pr_url ? (
+    <a
+      href={run.pr_url}
+      rel="noreferrer"
+      className="relative z-10 inline-flex items-center gap-1 text-accent-ink hover:underline"
+    >
+      {body}
+    </a>
+  ) : (
+    <span className="inline-flex items-center gap-1 text-fg-2">{body}</span>
+  );
 }
 
-export function RunTable({ runs, hasMore, loadingMore, onLoadMore, label }: Props) {
-  const table = useTable({ features, columns, data: runs });
-  const rows = table.getRowModel().rows;
-  const [scrollMargin, setScrollMargin] = useState(0);
-  const listRef = useCallback((el: HTMLDivElement | null) => {
-    if (el) setScrollMargin(el.getBoundingClientRect().top + window.scrollY);
-  }, []);
-  const virtualizer = useWindowVirtualizer({
-    count: rows.length,
-    estimateSize: () => 64,
-    overscan: 10,
-    scrollMargin,
-    getItemKey: (i) => rows[i]?.id ?? i,
-  });
-  const items = virtualizer.getVirtualItems();
-  const lastIndex = items.at(-1)?.index ?? -1;
-  useEffect(() => {
-    if (hasMore && !loadingMore && lastIndex >= rows.length - 5) onLoadMore();
-  }, [hasMore, loadingMore, lastIndex, rows.length, onLoadMore]);
-
+/**
+ * Runs as a Foundry table on tablets and desktops, as a list of cards on phones. The whole row
+ * opens the run (the title link stretches over it).
+ */
+export function RunTable({ runs, label }: { runs: RunSummary[]; label: string }) {
   return (
-    <div role="table" aria-label={label} aria-rowcount={rows.length + 1} className="rounded-md border">
-      <div
-        role="rowgroup"
-        className="hidden border-b bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground md:block"
+    <>
+      <ul
+        aria-label={label}
+        className="grid divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface md:hidden"
       >
-        <div role="row" aria-rowindex={1} className={GRID}>
-          {table.getHeaderGroups()[0]!.headers.map((h) => (
-            <span
-              key={h.id}
-              role="columnheader"
-              className={["steps", "cost_usd", "wall_s"].includes(h.id) ? "text-right" : ""}
+        {runs.map((run) => (
+          <li key={run.id} className="relative grid gap-2 px-4 py-3.5 hover:bg-surface-2">
+            <Link
+              href={mode.paths.run(run.id)}
+              prefetch={false}
+              className="text-sm font-medium text-fg after:absolute after:inset-0 after:content-['']"
             >
-              <table.FlexRender header={h} />
-            </span>
-          ))}
-        </div>
-      </div>
-      <div role="rowgroup" ref={listRef} style={{ height: virtualizer.getTotalSize(), position: "relative" }}>
-        {items.map((item) => {
-          const run = rows[item.index]!.original;
-          return (
-            <div
-              key={item.key}
-              role="row"
-              aria-rowindex={item.index + 2}
-              data-index={item.index}
-              ref={virtualizer.measureElement}
-              className="absolute left-0 top-0 w-full border-b last:border-0"
-              style={{ transform: `translateY(${item.start - scrollMargin}px)` }}
-            >
-              <div className={`${GRID} relative px-4 py-3 hover:bg-muted/50`}>
-                <span role="cell" className="min-w-0">
+              <span className="text-fg-muted">#{run.issue_number} </span>
+              {run.issue_title}
+            </Link>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-fg-muted">
+              <StatusBadge status={run.status} />
+              <span className="font-mono">{run.repo_full_name}</span>
+              <span className="tabular">{run.steps} steps</span>
+              <span className="tabular">{formatCost(run.cost_usd)}</span>
+              <span>{formatRelative(run.created_at)}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="hidden overflow-x-auto rounded-lg border border-line bg-surface md:block">
+        <table aria-label={label} className="w-full border-collapse text-left text-sm">
+          <THead>
+            <tr>
+              <TH>Issue</TH>
+              <TH>Status</TH>
+              <TH className="text-right">Steps</TH>
+              <TH className="text-right">Cost</TH>
+              <TH className="text-right">Duration</TH>
+              <TH>Pull request</TH>
+            </tr>
+          </THead>
+          <TBody>
+            {runs.map((run) => (
+              <TR key={run.id} interactive className="relative">
+                <TD className="max-w-0 w-full">
                   <Link
-                    href={`/runs/${run.id}`}
-                    className="block truncate text-sm font-medium after:absolute after:inset-0 after:content-['']"
+                    href={mode.paths.run(run.id)}
+                    prefetch={false}
+                    className="block truncate font-medium text-fg after:absolute after:inset-0 after:content-['']"
                   >
-                    {run.issue_number != null && (
-                      <span className="text-muted-foreground">#{run.issue_number} </span>
-                    )}
+                    <span className="text-fg-muted">#{run.issue_number} </span>
                     {run.issue_title}
                   </Link>
-                  <span className="block truncate text-xs text-muted-foreground">
-                    {run.repo_full_name}, {formatRelative(run.created_at)}
+                  <span className="mt-0.5 block truncate text-xs text-fg-muted">
+                    <span className="font-mono">{run.repo_full_name}</span>, {formatRelative(run.created_at)}
                   </span>
-                </span>
-                <span role="cell" className="justify-self-end md:justify-self-start">
+                </TD>
+                <TD className="whitespace-nowrap">
                   <StatusBadge status={run.status} />
-                </span>
-                <span
-                  role="cell"
-                  className="text-xs tabular-nums text-muted-foreground md:text-right md:text-sm md:text-foreground"
-                >
-                  <span className="md:hidden">Steps </span>
-                  {run.steps}
-                </span>
-                <span
-                  role="cell"
-                  className="justify-self-end text-xs tabular-nums text-muted-foreground md:text-right md:text-sm md:text-foreground"
-                >
-                  {formatCost(run.cost_usd)}
-                </span>
-                <span role="cell" className="hidden text-right text-sm tabular-nums md:block">
-                  {formatDuration(run.wall_s)}
-                </span>
-                <span role="cell" className="relative z-10 hidden md:block">
-                  {run.pr_url ? (
-                    <a
-                      href={run.pr_url}
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
-                    >
-                      <GitPullRequestDraft className="size-4" aria-hidden="true" /> #{run.pr_number}
-                    </a>
-                  ) : (
-                    <span className="text-sm text-muted-foreground">None</span>
-                  )}
-                </span>
-              </div>
-            </div>
-          );
-        })}
+                </TD>
+                <TD className="text-right tabular">{run.steps}</TD>
+                <TD className="text-right tabular">{formatCost(run.cost_usd)}</TD>
+                <TD className="text-right tabular whitespace-nowrap">{formatDuration(run.wall_s)}</TD>
+                <TD className="whitespace-nowrap">
+                  <PrCell run={run} />
+                </TD>
+              </TR>
+            ))}
+          </TBody>
+        </table>
       </div>
-      {loadingMore && <p className="border-t px-4 py-3 text-sm text-muted-foreground">Loading more runs…</p>}
-    </div>
+      {mode.isDemo ? (
+        <p className="flex items-center gap-2 text-xs text-fg-muted">
+          <Simulated /> Cost, duration and times are simulated. Steps and outcomes replay recorded runs.
+        </p>
+      ) : null}
+    </>
   );
 }
