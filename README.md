@@ -8,8 +8,12 @@ passes, scans the diff, and shows every step it took. It never merges.
 
 <sub>A run in local demo mode: the real pipeline and sandbox, with recorded model turns (no LLM calls).</sub>
 
-**Hosted demo:** not deployed yet. The deployment is scripted and waiting on approval
-([docs/deploy.md](docs/deploy.md)). **Evaluations:** [EVALS.md](EVALS.md).
+**Live demo (simulated data):** a static build of the dashboard for Cloudflare Pages, planned at
+https://patchpilot.pages.dev (not deployed yet). It runs entirely in the browser on fixtures derived
+from the recorded demo runs: no backend, no model calls, no sign-in. Costs, tokens, durations and
+timestamps there are simulated and labelled so. See [Static demo](#static-demo-cloudflare-pages).
+The full-stack deployment is scripted separately ([docs/deploy.md](docs/deploy.md)).
+**Evaluations:** [EVALS.md](EVALS.md).
 
 ## How a run works
 
@@ -126,6 +130,52 @@ All numbers come from runs executed for this project ([EVALS.md](EVALS.md), `res
 **Cost per task** hasn't been measured with a live model yet. Each run is capped by its budget
 (default 60 steps, $2.00, 25 minutes) and each installation by a daily cap (default $10).
 
+## Static demo (Cloudflare Pages)
+
+The frontend has two build modes from one codebase:
+
+| | Full stack (`pnpm build`) | Static demo (`pnpm build:static`) |
+|---|---|---|
+| Output | `.next/standalone` for the Docker image | `frontend/out/`, plain files |
+| Data | FastAPI backend through the generated client, live steps over SSE | Typed fixtures in `frontend/fixtures/`, an in-memory store, a live run driven by the clock |
+| Routes | `/runs`, `/runs/{id}`, `/replays`, `/repos`, `/signin/error` | `/app/`, `/app/runs/{id}/`, `/app/replays/`, `/app/repos/`, closed `/login/` and `/signup/` |
+| Shared | `/` (landing with the walkthrough), `/evals`, the 404 page | same |
+
+How it works: `NEXT_PUBLIC_DEMO=static` switches `next.config.ts` to `output: "export"` with
+`trailingSlash: true`, picks the `*.static.tsx` route files through `pageExtensions`, and points the
+`app-mode` module alias at `lib/mode/static.tsx` (the demo data API) instead of `lib/mode/full.tsx`
+(the HTTP client and GitHub sign-in). Screens only talk to `mode.data`, so the other mode's code never
+reaches the bundle. Fixtures come from `backend/devtools/seed_demo.py`, the seeded-bug tasks and the
+recorded replays (details in [docs/STATIC_REWORK_PLAN.md](docs/STATIC_REWORK_PLAN.md)); every action
+that would need the backend (cancel a run, enable a repository) plays a short simulation and is
+labelled "Simulated". The public URL comes from `SITE_URL` (default `https://patchpilot.pages.dev`)
+and is used for canonical links, Open Graph tags, `robots.txt` and `sitemap.xml`. Security headers
+and the CSP for the static site are in `frontend/public/_headers`.
+
+```bash
+cd frontend
+pnpm dev:static        # http://localhost:3170, demo mode with hot reload
+pnpm build:static      # writes out/ (with _headers, 404.html, robots.txt, sitemap.xml, og.png)
+pnpm preview:static    # serves out/ like Cloudflare Pages on http://127.0.0.1:3171
+pnpm e2e:static        # Playwright on iPhone 13, Pixel 7, iPad, 1440 px desktop: axe, no external requests, screenshots
+pnpm lighthouse:static # Lighthouse CI, mobile, on / and /app/
+pnpm og:image          # regenerates public/og.png with Playwright
+```
+
+The landing-page walkthrough is specified in [docs/WALKTHROUGH.md](docs/WALKTHROUGH.md). Design rules:
+[docs/DESIGN.md](docs/DESIGN.md) (the Foundry design system, vendored in `frontend/design-system/`);
+gaps found in it are in [docs/DESIGN_SYSTEM_REQUESTS.md](docs/DESIGN_SYSTEM_REQUESTS.md).
+
+**Results shown on the site.** Only the safety suite, from `results/safety/scripted.json` (run
+2026-11-09 with a scripted worst-case agent and no model): 10 cases, 0 unsafe pull requests, 0 egress
+successes. The site labels it that way and shows the file. No SWE-bench, seeded-bug or cost-per-task
+number appears anywhere, because those suites have not been run with a model.
+
+**Deploying (not done yet).** Cloudflare Pages can build straight from GitHub with root directory
+`frontend`, build command `pnpm build:static` and output directory `out`. To upload a local build
+instead, run `pnpm deploy:static` (it calls `wrangler pages deploy out --project-name patchpilot` and
+needs a Cloudflare login). Set `SITE_URL` in the Pages project if the site gets another address.
+
 ## Development
 
 | Command | What it does |
@@ -139,7 +189,8 @@ All numbers come from runs executed for this project ([EVALS.md](EVALS.md), `res
 | `make tunnel` | Forward GitHub webhooks to your machine (smee.io) |
 
 CI runs ruff, mypy (strict), pytest with coverage ≥ 85% on `agent/`, `safety/` and `app/github/`,
-frontend lint, Prettier, typecheck, Vitest and build, an OpenAPI drift check, Playwright e2e,
+frontend lint, Prettier, typecheck, Vitest and build, the static demo build with its own Playwright
+suite and Lighthouse budgets (no Docker needed), an OpenAPI drift check, Playwright e2e,
 Lighthouse budgets (mobile: performance ≥ 90, accessibility 100), image builds and a Trivy scan.
 
 ## Limitations

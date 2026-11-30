@@ -48,6 +48,30 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  static:
+    # The static demo (Cloudflare Pages build): fixtures only, no Docker, no services.
+    runs-on: ubuntu-24.04
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@ea17c68df8912ef543352723c149a84f56e3d413 # v6.1.0
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:static
+      - run: test -f out/_headers && test -f out/404.html && test -f out/robots.txt && test -f out/sitemap.xml && test -f out/og.png
+      - run: pnpm exec playwright install --with-deps chromium webkit
+      - run: pnpm e2e:static
+      - run: CHROME_PATH=$(node -e "console.log(require('@playwright/test').chromium.executablePath())") pnpm lighthouse:static
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: static-report
+          path: frontend/tests/e2e-static/artifacts
+
   openapi-drift:
     runs-on: ubuntu-24.04
     steps:
