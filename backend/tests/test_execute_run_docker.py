@@ -92,7 +92,7 @@ async def test_issue_to_draft_pr(world) -> None:  # type: ignore[no-untyped-def]
     (pr,) = gh.pulls
     assert pr["draft"] is True
     assert pr["base"] == "main"
-    assert pr["head"].startswith("patchpilot/issue-5-")
+    assert pr["head"].startswith("mergewright/issue-5-")
     for section in (
         "## Summary",
         "## Root cause",
@@ -107,7 +107,7 @@ async def test_issue_to_draft_pr(world) -> None:  # type: ignore[no-untyped-def]
     show = _git("show", "--stat", pr["head"], cwd=remote)
     assert "textkit/collections.py" in show
     assert "tests/test_chunks_partial.py" in show
-    assert "patchpilot[bot]" in _git("log", "-1", "--format=%an", pr["head"], cwd=remote)
+    assert "mergewright[bot]" in _git("log", "-1", "--format=%an", pr["head"], cwd=remote)
     async with get_sessionmaker()() as s:
         steps = list(await s.scalars(select(Step).where(Step.run_id == run_id).order_by(Step.idx)))
     assert [st.idx for st in steps] == list(range(len(steps)))
@@ -146,7 +146,7 @@ async def test_scanner_blocks_secret_and_opens_no_pr(world) -> None:  # type: ig
     assert gh.pulls == []
     assert "Needs human review" in gh.comments[-1]["body"]
     remote = tmp / "remotes" / "acme" / "widgets.git"
-    assert "patchpilot/" not in _git("branch", "--list", cwd=remote)
+    assert "mergewright/" not in _git("branch", "--list", cwd=remote)
 
 
 async def test_cancel_before_start_and_unknown_run(world) -> None:  # type: ignore[no-untyped-def]

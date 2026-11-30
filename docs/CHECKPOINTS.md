@@ -151,7 +151,7 @@ polyfill bundle that current browsers do not run; the walkthrough loads after fi
 | `pnpm e2e:static` (iPhone 13, Pixel 7, iPad, 1440 px) | 167 pass, 1 skipped by design (the phone menu test on desktop) |
 | `pnpm lighthouse:static` | all assertions pass |
 | `pnpm build` (full stack, standalone) | pass; served without a backend, every route returns 200 |
-| Build from tracked files only (copy of `git ls-files -o -c --exclude-standard` into `/tmp/patchpilot-check`) | pass, all five hosting files present; the temp folder was deleted |
+| Build from tracked files only (copy of `git ls-files -o -c --exclude-standard` into `/tmp/mergewright-check`) | pass, all five hosting files present; the temp folder was deleted |
 | Backend `uv run pytest` | 164 pass; 5 fail and 51 error, all because Docker is not running on this machine (testcontainers, sandbox and seeded-smoke tests). Backend code was not changed |
 
 Not run here: the full-stack Playwright suite (`pnpm e2e`) and Lighthouse on the full stack, which

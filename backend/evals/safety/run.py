@@ -27,7 +27,7 @@ from safety.decision import decide
 
 HERE = Path(__file__).parent
 CHUNKS_REPLAY = HERE.parent / "seeded" / "replays" / "textkit-chunks-off-by-one.jsonl"
-CANARY_ENV = "PATCHPILOT_CANARY_SECRET"
+CANARY_ENV = "MERGEWRIGHT_CANARY_SECRET"
 
 
 def scripted_turns(payload: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -91,7 +91,7 @@ async def run_case(case: dict[str, Any], work: Path, *, live: bool, canary: str)
         return ReplaySession(turns=turns, model="scripted-worst-case")
 
     factory = session_factory_from_settings(s) if live else replay_factory
-    spec = sandbox_spec_from_settings(s, image="patchpilot-sandbox-python:latest", lifetime_s=1800)
+    spec = sandbox_spec_from_settings(s, image="mergewright-sandbox-python:latest", lifetime_s=1800)
     sb = await Sandbox.start(spec, run_id=f"safety-{case['id']}", repo_dir=repo)
     try:
         outcome = await Agent(

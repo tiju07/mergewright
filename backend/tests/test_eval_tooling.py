@@ -30,9 +30,9 @@ def test_strip_test_changes_and_image_names() -> None:
 @pytest.fixture
 def raw(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.chdir(tmp_path)
-    vdir = tmp_path / "raw" / "patchpilot"
+    vdir = tmp_path / "raw" / "mergewright"
     (vdir / "harness").mkdir(parents=True)
-    (vdir / "harness" / "patchpilot-patchpilot.patchpilot.json").write_text(
+    (vdir / "harness" / "mergewright-mergewright.mergewright.json").write_text(
         json.dumps(
             {
                 "resolved_ids": ["a"],
@@ -90,7 +90,7 @@ def raw(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         },
     ]
     (vdir / "metrics.jsonl").write_text("\n".join(json.dumps(r) for r in rows))
-    log = tmp_path / "logs" / "run_evaluation" / "patchpilot" / "patchpilot-patchpilot" / "r"
+    log = tmp_path / "logs" / "run_evaluation" / "mergewright" / "mergewright-mergewright" / "r"
     log.mkdir(parents=True)
     (log / "report.json").write_text(
         json.dumps(
@@ -109,7 +109,7 @@ def raw(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def test_summarize_categorises_failures(raw: Path) -> None:
-    res = summarize.summarize("patchpilot", "PatchPilot", "claude-sonnet-5-5", "patchpilot")
+    res = summarize.summarize("mergewright", "Mergewright", "claude-sonnet-5-5", "mergewright")
     assert (res["tasks"], res["resolved"], res["resolve_rate"]) == (5, 1, 0.2)
     assert res["failure_categories"] == {
         "budget": 1,
@@ -128,8 +128,8 @@ def test_report_only_includes_measured_results(tmp_path: Path) -> None:
     assert "SWE-bench Verified Mini has not been run yet." in empty["notes"]
     (tmp_path / "swebench").mkdir()
     variant = {
-        "id": "patchpilot",
-        "label": "PatchPilot",
+        "id": "mergewright",
+        "label": "Mergewright",
         "model": "m",
         "tasks": 2,
         "resolved": 1,
@@ -143,11 +143,11 @@ def test_report_only_includes_measured_results(tmp_path: Path) -> None:
         "median_wall_s": 60.0,
         "failure_categories": {"wrong fix": 1},
     }
-    (tmp_path / "swebench" / "patchpilot.json").write_text(json.dumps(variant))
+    (tmp_path / "swebench" / "mergewright.json").write_text(json.dumps(variant))
     s = report.collect(tmp_path)
     assert s["available"] is True
     md = report.render_markdown(s)
-    assert "| PatchPilot | `m` | 1/2 (50.0%) | $0.400 | $1.200 |" in md
+    assert "| Mergewright | `m` | 1/2 (50.0%) | $0.400 | $1.200 |" in md
     assert "wrong fix: 1" in md
     assert "Seeded bugs" in md
     assert "Not run with a live model yet" in md

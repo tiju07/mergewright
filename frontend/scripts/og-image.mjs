@@ -30,7 +30,7 @@ h1 { margin-top: 22px; color: #f7f8f8; font-weight: 500; font-size: 66px; line-h
 .pr { margin-top: 12px; display: inline-flex; gap: 8px; align-items: center; font-size: 15px; color: #f7f8f8; border: 1px solid #2d2e33; border-radius: 6px; padding: 6px 10px; background: #16171a; }
 .foot { position: absolute; left: 72px; bottom: 64px; font-family: GeistMono; font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: #8a8f98; }
 </style></head><body><div class="grid"></div>
-<div class="logo"><span class="mark"></span>PatchPilot</div>
+<div class="logo"><span class="mark"></span>Mergewright</div>
 <div class="badge"><span class="dot"></span>Interactive demo, simulated data</div>
 <h1>Label an issue. Get back a tested draft pull request.</h1>
 <div class="run">

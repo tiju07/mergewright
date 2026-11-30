@@ -11,25 +11,25 @@ services:
       - "443:443"
       - "443:443/udp"
     environment:
-      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS to your domain, e.g. patchpilot.example.com}
+      SITE_ADDRESS: ${SITE_ADDRESS:?set SITE_ADDRESS to your domain, e.g. mergewright.example.com}
 
   web:
     <<: *restart
-    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/patchpilot}-web:${VERSION:?set VERSION}
+    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/mergewright}-web:${VERSION:?set VERSION}
 
   migrate:
-    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/patchpilot}-backend:${VERSION}
+    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/mergewright}-backend:${VERSION}
 
   api:
     <<: *restart
-    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/patchpilot}-backend:${VERSION}
+    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/mergewright}-backend:${VERSION}
     deploy:
       resources:
         limits: { cpus: "1.0", memory: 1g }
 
   worker:
     <<: *restart
-    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/patchpilot}-backend:${VERSION}
+    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/mergewright}-backend:${VERSION}
 
   postgres:
     <<: *restart
@@ -46,7 +46,7 @@ services:
 
   pypi-proxy:
     <<: *restart
-    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/patchpilot}-devpi:${VERSION}
+    image: ${IMAGE_PREFIX:-ghcr.io/tiju07/mergewright}-devpi:${VERSION}
 
   npm-proxy:
     <<: *restart

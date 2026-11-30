@@ -72,7 +72,7 @@ async def main(argv: list[str] | None = None) -> int:
     )
     ensure_sandbox_network(s.sandbox_network)
     default_image = config.image(
-        "patchpilot-sandbox-python:latest", "patchpilot-sandbox-node:latest"
+        "mergewright-sandbox-python:latest", "mergewright-sandbox-node:latest"
     )
     spec = sandbox_spec_from_settings(
         s, image=args.image or default_image, lifetime_s=budget.max_wall_s + 600

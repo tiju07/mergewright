@@ -1,6 +1,6 @@
 # Design system requests
 
-Gaps found in Foundry (`~/Desktop/PlayingAround/design-system/`) while building the PatchPilot static
+Gaps found in Foundry (`~/Desktop/PlayingAround/design-system/`) while building the Mergewright static
 demo. The design system was not changed; the vendored copy in `frontend/design-system/` is identical
 to its source. Each item has a local fix in this project, named below, that can be removed once
 Foundry covers it.

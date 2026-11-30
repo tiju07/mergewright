@@ -1,6 +1,6 @@
-"""Run PatchPilot on SWE-bench Verified Mini and write standard predictions.
+"""Run Mergewright on SWE-bench Verified Mini and write standard predictions.
 
-    python -m evals.swebench.make_predictions --variant patchpilot --slice 0:10      # pilot
+    python -m evals.swebench.make_predictions --variant mergewright --slice 0:10      # pilot
     python -m evals.swebench.make_predictions --variant ablation-no-repro --no-reproduce-first
     python -m evals.swebench.make_predictions --dry-run                              # free check
 
@@ -131,7 +131,7 @@ async def run_instance(inst: dict[str, Any], args: argparse.Namespace, out: Path
 async def main(argv: list[str] | None = None) -> int:
     s = get_settings()
     ap = argparse.ArgumentParser(prog="python -m evals.swebench.make_predictions")
-    ap.add_argument("--variant", default="patchpilot")
+    ap.add_argument("--variant", default="mergewright")
     ap.add_argument("--model", default=s.llm_model_agent)
     ap.add_argument("--slice", help="e.g. 0:10 for the pilot")
     ap.add_argument("--instances", nargs="*")
@@ -176,7 +176,7 @@ async def main(argv: list[str] | None = None) -> int:
                 json.dumps(
                     {
                         "instance_id": row["instance_id"],
-                        "model_name_or_path": f"patchpilot-{args.variant}",
+                        "model_name_or_path": f"mergewright-{args.variant}",
                         "model_patch": row["model_patch"],
                     }
                 )

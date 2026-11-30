@@ -29,7 +29,7 @@ shortcut help.
 
 - **Typed client** (`lib/api/client.ts`): `openapi-fetch` over `lib/api/schema.d.ts`, generated from
   the backend's OpenAPI by `make types` (CI fails if the committed files drift). A middleware adds
-  `X-Requested-With: patchpilot` to every non-GET request (the API's CSRF check). `unwrap()` turns
+  `X-Requested-With: mergewright` to every non-GET request (the API's CSRF check). `unwrap()` turns
   errors into `ApiError(status, message)`.
 - **Queries** (`components/layout/providers.tsx`): one `QueryClient`; no retries on 4xx; a global
   handler sends you through sign-in (`?next=` the current page) when a protected page gets a 401.

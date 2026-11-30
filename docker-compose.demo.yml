@@ -4,7 +4,7 @@
 
 x-demo-env: &demo-env
   GITHUB_APP_ID: "1"
-  GITHUB_APP_SLUG: patchpilot-demo
+  GITHUB_APP_SLUG: mergewright-demo
   GITHUB_PRIVATE_KEY_PATH: /secrets/demo-app.pem
   GITHUB_WEBHOOK_SECRET: demo-webhook-secret
   GITHUB_CLIENT_ID: demo-client
@@ -21,7 +21,7 @@ x-demo-env: &demo-env
 
 services:
   fake-github:
-    image: patchpilot-backend:dev
+    image: mergewright-backend:dev
     command: ["uvicorn", "devtools.fake_github:app", "--host", "0.0.0.0", "--port", "9999"]
     environment:
       FAKE_GITHUB_STATE_FILE: /demo/fake-github-state.json
@@ -44,7 +44,7 @@ services:
       - demo-data:/demo
 
   seed:
-    image: patchpilot-backend:dev
+    image: mergewright-backend:dev
     profiles: [seed]
     command: ["python", "-m", "devtools.seed_demo"]
     environment:

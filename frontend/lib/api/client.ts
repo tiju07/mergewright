@@ -8,7 +8,7 @@ import { ApiError } from "./types";
 const csrf: Middleware = {
   onRequest({ request }) {
     // Every mutating request carries the header the API's CSRF check requires.
-    if (request.method !== "GET") request.headers.set("X-Requested-With", "patchpilot");
+    if (request.method !== "GET") request.headers.set("X-Requested-With", "mergewright");
     return request;
   },
 };

@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/patchpilot
+  IMAGE_PREFIX: ghcr.io/${{ github.repository_owner }}/mergewright
 
 jobs:
   images:
@@ -45,7 +45,7 @@ jobs:
           # Baked into the web build: canonical URL for metadata and the HTTPS-only CSP directive.
           build-args: |
             NEXT_PUBLIC_SITE_URL=${{ vars.PUBLIC_BASE_URL }}
-            NEXT_PUBLIC_PRODUCT_NAME=${{ vars.PRODUCT_NAME || 'PatchPilot' }}
+            NEXT_PUBLIC_PRODUCT_NAME=${{ vars.PRODUCT_NAME || 'Mergewright' }}
             NEXT_PUBLIC_INSTALL_URL=${{ vars.INSTALL_URL }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.name }}
@@ -64,5 +64,5 @@ jobs:
           install -m 700 -d ~/.ssh
           printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
-          ssh -i ~/.ssh/id_deploy "patchpilot@$HOST" \
-            "cd /opt/patchpilot && IMAGE_PREFIX=$IMAGE_PREFIX deploy/deploy.sh ${{ github.ref_name }}"
+          ssh -i ~/.ssh/id_deploy "mergewright@$HOST" \
+            "cd /opt/mergewright && IMAGE_PREFIX=$IMAGE_PREFIX deploy/deploy.sh ${{ github.ref_name }}"

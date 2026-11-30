@@ -47,7 +47,7 @@ No database or GitHub calls happen here, so the response is fast and GitHub neve
 | `issues.labeled` with `TRIGGER_LABEL` (not on a PR) | `_trigger(..., LABEL)`; `agent:hard` label picks the hard model |
 | `issue_comment.created` with `/agent attempt [--hard]` | `_trigger(..., COMMENT)` (ignored on PRs) |
 | `issue_comment.created` with `/agent stop` | `_stop`: permission check, set the cancel flag, comment |
-| `pull_request_review.submitted`, `changes_requested`, branch `patchpilot/issue-N-…` | `_trigger(..., REVIEW)` with `head_branch` + `pr_number`: a follow-up run on the same branch |
+| `pull_request_review.submitted`, `changes_requested`, branch `mergewright/issue-N-…` | `_trigger(..., REVIEW)` with `head_branch` + `pr_number`: a follow-up run on the same branch |
 
 Before any of that, bot senders (`type == Bot`, `…[bot]`, our own slug) are ignored, as are comments
 `performed_via_github_app` by our app id. That prevents the app triggering itself.
@@ -84,7 +84,7 @@ neutralised, so it can't inject Markdown, links or @-mentions.
   `GITHUB_GIT_URL` (tests use `file://` bare repos).
 - `commit_and_push()`: `git apply --index` the agent's patch on the host clone (git refuses paths
   outside the work tree or into `.git`; the scanner already blocked binaries and symlinks), commit as
-  `patchpilot[bot]` with `--no-verify`, push to `refs/heads/<branch>`.
+  `mergewright[bot]` with `--no-verify`, push to `refs/heads/<branch>`.
 - `llm_narrative()`: Haiku writes "Summary / Root cause / Changes" from the agent's own summary and the
   diff (both marked untrusted). Any failure, refusal or malformed output falls back to the agent's
   text, so a PR is never blocked by the summariser.
@@ -112,5 +112,5 @@ installation's repositories; the id set is cached in Redis for 10 minutes. Every
 filtered by it ([04-runs-api.md](04-runs-api.md)).
 
 **CSRF**: all mutating endpoints depend on `require_csrf_header`, which needs
-`X-Requested-With: patchpilot`. Browsers only send custom headers cross-origin after a CORS preflight,
+`X-Requested-With: mergewright`. Browsers only send custom headers cross-origin after a CORS preflight,
 which this API never grants. The frontend's API client adds it automatically.

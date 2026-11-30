@@ -1,4 +1,4 @@
-# Static rework plan (PatchPilot)
+# Static rework plan (Mergewright)
 
 Brief: `JobHunter/project-prompts/11-universal-static-rework.md`. Accent: `violet`.
 Decisions taken without a review round are logged in [CHECKPOINTS.md](CHECKPOINTS.md).
@@ -55,7 +55,7 @@ cookies or `next/headers`.
 | `/app/repos/` | `app/app/repos/page.static.tsx` | |
 | `/evals/` | `app/evals/page.tsx` (shared) | Kept: the safety result is real and has provenance. Not-run suites show method only |
 | `/login/`, `/signup/` | `page.static.tsx` | `ClosedAuthCard` |
-| `/robots.txt`, `/sitemap.xml` | `route.static.ts` | Built from `SITE_URL` (default https://patchpilot.pages.dev) |
+| `/robots.txt`, `/sitemap.xml` | `route.static.ts` | Built from `SITE_URL` (default https://mergewright.pages.dev) |
 | `/404` | `app/not-found.tsx` | Branded |
 
 Full-stack build keeps `/runs`, `/runs/[id]`, `/replays`, `/repos`, `/signin/error` (in the

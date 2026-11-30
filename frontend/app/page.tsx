@@ -140,7 +140,7 @@ const FAQ = [
   },
   {
     q: "Where is the code?",
-    a: "The code is in a private repository for now. Ask through the About me page if you would like to see it.",
+    a: "The code is public at github.com/tiju07/mergewright.",
   },
   {
     q: "Who built it?",
@@ -160,7 +160,7 @@ export default function LandingPage() {
             </Badge>
           }
           title="Label an issue. Get back a tested draft pull request."
-          lede="PatchPilot reproduces the bug with a failing test in a sandbox with no secrets and no internet, fixes it, proves the suite still passes and opens a draft PR for a person to review. Watch a run end to end, then explore the workspace."
+          lede="Mergewright reproduces the bug with a failing test in a sandbox with no secrets and no internet, fixes it, proves the suite still passes and opens a draft PR for a person to review. Watch a run end to end, then explore the workspace."
           actions={
             <>
               <ButtonLink href="#demo" size="lg">
@@ -210,7 +210,7 @@ export default function LandingPage() {
 
         <CtaBand
           title="Built by Tiju Lukose"
-          body="PatchPilot is a portfolio project. More about my work, and how to reach me, is on my site."
+          body="Mergewright is a portfolio project. More about my work, and how to reach me, is on my site."
           actions={
             <>
               <AboutMeButton />

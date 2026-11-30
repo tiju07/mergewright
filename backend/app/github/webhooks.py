@@ -31,10 +31,10 @@ router = APIRouter(tags=["github"])
 HANDLED_EVENTS = frozenset(
     {"issues", "issue_comment", "pull_request_review", "installation", "installation_repositories"}
 )
-WEBHOOKS = Counter("patchpilot_webhooks_total", "Webhook deliveries", ["event", "outcome"])
+WEBHOOKS = Counter("mergewright_webhooks_total", "Webhook deliveries", ["event", "outcome"])
 DEDUPE_TTL_S = 7 * 24 * 3600
 COMMAND = re.compile(r"^/agent\s+(attempt|stop)\b(.*)$", re.I | re.M)
-BRANCH_PREFIX = "patchpilot/"
+BRANCH_PREFIX = "mergewright/"
 REPLAY_MODEL_LABEL = "recorded replay (no LLM)"
 
 
@@ -318,7 +318,7 @@ async def _review(d: Deps, p: dict[str, Any]) -> str:
     head = pr["head"]["ref"]
     if review.get("state") != "changes_requested" or not head.startswith(BRANCH_PREFIX):
         return "ignored: not a change request on an agent PR"
-    m = re.match(r"patchpilot/issue-(\d+)-", head)
+    m = re.match(r"mergewright/issue-(\d+)-", head)
     if not m:
         return "ignored: unrecognised branch"
     issue = {"number": int(m.group(1)), "title": pr.get("title", "")}

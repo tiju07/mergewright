@@ -73,7 +73,7 @@ async def test_bots_and_own_comments_are_ignored(deps) -> None:  # type: ignore[
         await handle_event(
             d,
             "issue_comment",
-            gp.commented("/agent attempt", sender="patchpilot-test[bot]", kind="Bot"),
+            gp.commented("/agent attempt", sender="mergewright-test[bot]", kind="Bot"),
         )
         == "ignored: bot sender"
     )
@@ -188,7 +188,7 @@ async def test_review_change_request_starts_follow_up(deps) -> None:  # type: ig
     (run,) = await runs()
     assert (run.trigger, run.head_branch, run.pr_number, run.issue_number) == (
         RunTrigger.REVIEW,
-        "patchpilot/issue-5-abcd1234",
+        "mergewright/issue-5-abcd1234",
         101,
         5,
     )

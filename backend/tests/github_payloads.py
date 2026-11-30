@@ -60,7 +60,7 @@ def installation(action: str = "created") -> dict[str, Any]:
 
 
 def review(
-    state: str = "changes_requested", head: str = "patchpilot/issue-5-abcd1234"
+    state: str = "changes_requested", head: str = "mergewright/issue-5-abcd1234"
 ) -> dict[str, Any]:
     return {
         "action": "submitted",

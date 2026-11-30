@@ -1,6 +1,6 @@
 # Developer notes
 
-Internal notes for people working on PatchPilot: what is built where, how each feature works, and
+Internal notes for people working on Mergewright: what is built where, how each feature works, and
 why it was built that way. The top-level [README](../../README.md), [ARCHITECTURE.md](../../ARCHITECTURE.md)
 and [SECURITY.md](../../SECURITY.md) are the outward-facing summaries; these notes go one level deeper.
 

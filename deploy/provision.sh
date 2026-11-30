@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # One-time setup of a fresh Ubuntu 24.04 x86_64 VM (run as root on the VM).
-#   INSTALL_GVISOR=1 REPO_URL=https://github.com/tiju07/patchpilot.git bash provision.sh
+#   INSTALL_GVISOR=1 REPO_URL=https://github.com/tiju07/mergewright.git bash provision.sh
 set -euo pipefail
 
 REPO_URL="${REPO_URL:?set REPO_URL}"
-APP_DIR=/opt/patchpilot
-DEPLOY_USER=patchpilot
+APP_DIR=/opt/mergewright
+DEPLOY_USER=mergewright
 
 apt-get update
 apt-get install -y ca-certificates curl git ufw openssl
@@ -38,13 +38,13 @@ id -u "$DEPLOY_USER" >/dev/null 2>&1 || useradd --create-home --shell /bin/bash 
 if [ ! -d "$APP_DIR/.git" ]; then
   git clone "$REPO_URL" "$APP_DIR"
 fi
-mkdir -p "$APP_DIR/secrets" /var/backups/patchpilot
-chown -R "$DEPLOY_USER:$DEPLOY_USER" "$APP_DIR" /var/backups/patchpilot
+mkdir -p "$APP_DIR/secrets" /var/backups/mergewright
+chown -R "$DEPLOY_USER:$DEPLOY_USER" "$APP_DIR" /var/backups/mergewright
 chmod 700 "$APP_DIR/secrets"
 
 # Nightly database backup at 03:17, kept for 14 days.
-cat > /etc/cron.d/patchpilot-backup <<CRON
-17 3 * * * $DEPLOY_USER $APP_DIR/deploy/backup.sh >> /var/log/patchpilot-backup.log 2>&1
+cat > /etc/cron.d/mergewright-backup <<CRON
+17 3 * * * $DEPLOY_USER $APP_DIR/deploy/backup.sh >> /var/log/mergewright-backup.log 2>&1
 CRON
 
 echo "Next: copy .env (chmod 600) and secrets/app.pem to $APP_DIR, then run deploy/deploy.sh <version> as $DEPLOY_USER."

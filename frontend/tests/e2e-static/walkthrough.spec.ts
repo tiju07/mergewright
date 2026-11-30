@@ -41,7 +41,7 @@ test("reduced motion: no autoplay, final frames, previous and next", async ({ br
   const region = page.getByRole("region", { name: "Product walkthrough" });
   await region.scrollIntoViewIfNeeded();
   await expect(region.getByRole("button", { name: /Play walkthrough|Pause walkthrough/ })).toHaveCount(0);
-  // The first scene shows its final state: the PatchPilot comment is there.
+  // The first scene shows its final state: the Mergewright comment is there.
   await expect(region.getByText("Started a run. Follow every step live:")).toBeAttached();
   await region.getByRole("button", { name: "Next step" }).click();
   await expect(region.getByText(`Step 2 of ${TITLES.length}`)).toBeVisible();

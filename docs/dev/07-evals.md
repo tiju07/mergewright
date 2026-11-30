@@ -61,7 +61,7 @@ Runbook with costs: [backend/evals/swebench/README.md](../../backend/evals/swebe
 
 ## Report (`evals/report.py`)
 
-`collect(results_dir)` builds the summary (SWE-bench variants ordered PatchPilot, baseline,
+`collect(results_dir)` builds the summary (SWE-bench variants ordered Mergewright, baseline,
 ablations; seeded from `full.json`; safety preferring `live.json`), adds notes for anything not run,
 and `render_markdown()` writes `EVALS.md`. The frontend imports the JSON at build time, so the landing
 page and `/evals` need no API call; the landing highlights appear only when SWE-bench or seeded results

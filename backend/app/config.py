@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-PRODUCT_NAME_DEFAULT = "PatchPilot"
+PRODUCT_NAME_DEFAULT = "Mergewright"
 
 
 class Settings(BaseSettings):
@@ -35,13 +35,13 @@ class Settings(BaseSettings):
     trigger_label: str = "agent:attempt"
     session_ttl_s: int = 7 * 24 * 3600
 
-    database_url: str = "postgresql+asyncpg://patchpilot:patchpilot@localhost:5433/patchpilot"
+    database_url: str = "postgresql+asyncpg://mergewright:mergewright@localhost:5433/mergewright"
     redis_url: str = "redis://localhost:6380/0"
 
     s3_endpoint: str = "http://localhost:9000"
-    s3_bucket: str = "patchpilot"
-    s3_access_key: SecretStr = SecretStr("patchpilot")
-    s3_secret_key: SecretStr = SecretStr("patchpilot-dev-secret")
+    s3_bucket: str = "mergewright"
+    s3_access_key: SecretStr = SecretStr("mergewright")
+    s3_secret_key: SecretStr = SecretStr("mergewright-dev-secret")
     # Artifacts are stored under this local directory instead of S3 when set (CLI/tests).
     artifacts_dir: Path | None = None
 
@@ -65,7 +65,7 @@ class Settings(BaseSettings):
     sandbox_cpus: float = Field(default=2, gt=0)
     sandbox_memory: str = "4g"
     sandbox_pids: int = Field(default=512, gt=0)
-    sandbox_network: str = "patchpilot-sandbox"
+    sandbox_network: str = "mergewright-sandbox"
     package_proxy_url: str = "http://pypi-proxy:3141/root/pypi/+simple/"
     npm_proxy_url: str = "http://npm-proxy:4873/"
 

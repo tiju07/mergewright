@@ -1,18 +1,28 @@
-# PatchPilot
+# Mergewright
+
+[![Live demo: mergewright.pages.dev](https://img.shields.io/badge/live_demo-mergewright.pages.dev-2563eb?style=for-the-badge&logo=cloudflarepages&logoColor=white)](https://mergewright.pages.dev)
 
 A GitHub App that turns a labelled issue into a **tested draft pull request**. It reproduces the bug
 with a failing test inside a locked-down sandbox, makes the smallest fix, proves the test suite still
 passes, scans the diff, and shows every step it took. It never merges.
 
-![A run streaming live: search, failing reproduction test, fix, passing suite, draft PR](docs/hero.gif)
+![A run page: the timeline of agent steps beside the diff it produced](docs/screenshots/static/run-desktop-light.png)
 
-<sub>A run in local demo mode: the real pipeline and sandbox, with recorded model turns (no LLM calls).</sub>
+<sub>Screenshots show the static demo build, with simulated data.</sub>
 
-**Live demo (simulated data):** a static build of the dashboard for Cloudflare Pages, planned at
-https://patchpilot.pages.dev (not deployed yet). It runs entirely in the browser on fixtures derived
-from the recorded demo runs: no backend, no model calls, no sign-in. Costs, tokens, durations and
-timestamps there are simulated and labelled so. See [Static demo](#static-demo-cloudflare-pages).
+**[Live demo](https://mergewright.pages.dev) (simulated data):** a static build of the dashboard on
+Cloudflare Pages. It runs entirely in the browser on fixtures derived from the recorded demo runs:
+no backend, no model calls, no sign-in. Costs, tokens, durations and timestamps there are simulated
+and labelled so. See [Static demo](#static-demo-cloudflare-pages).
 The full-stack deployment is scripted separately ([docs/deploy.md](docs/deploy.md)).
+
+<table>
+<tr>
+<td><img src="docs/screenshots/static/runs-iphone-dark.png" alt="The run list on a phone, dark theme" width="260"></td>
+<td><img src="docs/screenshots/static/runs-desktop-light.png" alt="The run list on desktop" width="520"></td>
+</tr>
+</table>
+
 **Evaluations:** [EVALS.md](EVALS.md).
 
 ## How a run works
@@ -148,7 +158,7 @@ How it works: `NEXT_PUBLIC_DEMO=static` switches `next.config.ts` to `output: "e
 reaches the bundle. Fixtures come from `backend/devtools/seed_demo.py`, the seeded-bug tasks and the
 recorded replays (details in [docs/STATIC_REWORK_PLAN.md](docs/STATIC_REWORK_PLAN.md)); every action
 that would need the backend (cancel a run, enable a repository) plays a short simulation and is
-labelled "Simulated". The public URL comes from `SITE_URL` (default `https://patchpilot.pages.dev`)
+labelled "Simulated". The public URL comes from `SITE_URL` (default `https://mergewright.pages.dev`)
 and is used for canonical links, Open Graph tags, `robots.txt` and `sitemap.xml`. Security headers
 and the CSP for the static site are in `frontend/public/_headers`.
 
@@ -171,10 +181,10 @@ gaps found in it are in [docs/DESIGN_SYSTEM_REQUESTS.md](docs/DESIGN_SYSTEM_REQU
 successes. The site labels it that way and shows the file. No SWE-bench, seeded-bug or cost-per-task
 number appears anywhere, because those suites have not been run with a model.
 
-**Deploying (not done yet).** Cloudflare Pages can build straight from GitHub with root directory
-`frontend`, build command `pnpm build:static` and output directory `out`. To upload a local build
-instead, run `pnpm deploy:static` (it calls `wrangler pages deploy out --project-name patchpilot` and
-needs a Cloudflare login). Set `SITE_URL` in the Pages project if the site gets another address.
+**Deploy (Cloudflare Pages).** Deployed at [mergewright.pages.dev](https://mergewright.pages.dev).
+The Pages project is connected to this repository, so every push to `main` builds and deploys.
+Settings: root directory `frontend`, build command `pnpm build:static`, output directory `out`,
+variables `NODE_VERSION=24`, `PNPM_VERSION=12.14.0` and `SITE_URL=https://mergewright.pages.dev`.
 
 ## Development
 

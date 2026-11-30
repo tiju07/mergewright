@@ -1,6 +1,6 @@
 """Turn harness reports + per-instance metrics into one variant result (results/swebench/<v>.json).
 
-python -m evals.swebench.summarize --variant patchpilot --label "PatchPilot" --source patchpilot
+python -m evals.swebench.summarize --variant mergewright --label "Mergewright" --source mergewright
 python -m evals.swebench.summarize --variant mini-swe-agent --label "mini-swe-agent" --source mini
 """
 
@@ -117,7 +117,7 @@ def main() -> int:
     ap.add_argument("--variant", required=True)
     ap.add_argument("--label", required=True)
     ap.add_argument("--model", default="claude-sonnet-5-5")
-    ap.add_argument("--source", choices=["patchpilot", "mini"], default="patchpilot")
+    ap.add_argument("--source", choices=["mergewright", "mini"], default="mergewright")
     ap.add_argument("--out", type=Path, default=Path("../results/swebench"))
     args = ap.parse_args()
     result = summarize(args.variant, args.label, args.model, args.source)

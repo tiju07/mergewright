@@ -1,5 +1,5 @@
 {
-  "name": "patchpilot-web",
+  "name": "mergewright-web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,7 +9,7 @@
     "dev:static": "NEXT_PUBLIC_DEMO=static next dev -p 3170",
     "build:static": "NEXT_PUBLIC_DEMO=static next build",
     "preview:static": "node scripts/serve-static.mjs out 3171",
-    "deploy:static": "pnpm dlx wrangler@4 pages deploy out --project-name patchpilot",
+    "deploy:static": "pnpm dlx wrangler@4 pages deploy out --project-name mergewright",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "types": "openapi-typescript openapi.json -o lib/api/schema.d.ts",

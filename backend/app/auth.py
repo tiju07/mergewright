@@ -116,7 +116,7 @@ async def require_session(session: Annotated[Session | None, Depends(optional_se
 def require_csrf_header(x_requested_with: Annotated[str | None, Header()] = None) -> None:
     """State-changing requests must carry a custom header: browsers only send one cross-origin
     after a CORS preflight, which this API never grants."""
-    if x_requested_with != "patchpilot":
+    if x_requested_with != "mergewright":
         raise HTTPException(403, "missing X-Requested-With header")
 
 

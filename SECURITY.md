@@ -1,6 +1,6 @@
 # Security
 
-PatchPilot runs code from other people's repositories and acts on text written by strangers. The
+Mergewright runs code from other people's repositories and acts on text written by strangers. The
 design assumes the issue, the repository and the model can all be hostile, and puts enforcement in
 the runtime rather than in the prompt.
 

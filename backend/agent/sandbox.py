@@ -24,8 +24,8 @@ from docker.models.containers import Container
 
 log = structlog.get_logger()
 
-LABEL_RUN = "patchpilot.run_id"
-LABEL_EXPIRES = "patchpilot.expires_at"
+LABEL_RUN = "mergewright.run_id"
+LABEL_EXPIRES = "mergewright.expires_at"
 MAX_EXEC_OUTPUT = 2_000_000  # bytes kept from one exec; the rest is cut inside the container
 EXCLUDE_FROM_UPLOAD = {".venv", "node_modules", "__pycache__", ".mypy_cache", ".pytest_cache"}
 

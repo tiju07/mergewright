@@ -16,7 +16,7 @@
 | otel-collector, jaeger | official | core | traces |
 
 Networks: `edge` (public side), `core` (internal services), `egress` (proxies → internet) and
-`sandbox` = **`patchpilot-sandbox`, `internal: true`**: sandboxes join only this one, so the proxies
+`sandbox` = **`mergewright-sandbox`, `internal: true`**: sandboxes join only this one, so the proxies
 are the only reachable hosts and external DNS fails.
 
 Backend image: one image for api, worker, migrate, the fake GitHub and the demo seeder; non-root user
@@ -68,8 +68,8 @@ All third-party actions are pinned to commit SHAs. Jobs:
 
 - Prod override: Caddy on 80/443 with automatic HTTPS (`SITE_ADDRESS`), GHCR images at `VERSION`,
   restart policies, **no other published ports**, Redis AOF.
-- `deploy/provision.sh` (once, as root): Docker, optional gVisor, ufw (22/80/443), `patchpilot` user,
-  clone to `/opt/patchpilot`, backup cron.
+- `deploy/provision.sh` (once, as root): Docker, optional gVisor, ufw (22/80/443), `mergewright` user,
+  clone to `/opt/mergewright`, backup cron.
 - `deploy/deploy.sh <tag>`: checkout tag, pull images, pull + retag the sandbox images,
   `up -d --wait`, prune old images.
 - `deploy/backup.sh` (nightly 03:17 UTC): `pg_dump` custom format, 14-day retention, optional

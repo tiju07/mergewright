@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-ORDER = ["patchpilot", "mini-swe-agent"]
+ORDER = ["mergewright", "mini-swe-agent"]
 
 
 def _load(path: Path) -> dict[str, Any] | None:
@@ -97,9 +97,9 @@ def render_markdown(summary: dict[str, Any]) -> str:
                 f"{_usd(v['cost_per_task_usd'])} | {_usd(v['cost_per_task_no_cache_usd'])} | "
                 f"{v['mean_steps'] or 'n/a'} / {v['median_steps'] or 'n/a'} | {wall} |"
             )
-        main = next((v for v in sw["variants"] if v["id"] == "patchpilot"), None)
+        main = next((v for v in sw["variants"] if v["id"] == "mergewright"), None)
         if main and main["failure_categories"]:
-            out += ["", "Unresolved tasks by cause (PatchPilot):", ""]
+            out += ["", "Unresolved tasks by cause (Mergewright):", ""]
             out += [
                 f"- {k}: {n}"
                 for k, n in sorted(main["failure_categories"].items(), key=lambda kv: -kv[1])

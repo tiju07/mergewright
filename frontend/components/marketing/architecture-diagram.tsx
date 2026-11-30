@@ -69,7 +69,7 @@ export function ArchitectureDiagram() {
           role="img"
           aria-labelledby="arch-title arch-desc"
         >
-          <title id="arch-title">PatchPilot architecture</title>
+          <title id="arch-title">Mergewright architecture</title>
           <desc id="arch-desc">
             A GitHub webhook reaches the API, which queues a job in Redis. A worker checks permissions and
             budgets and starts the agent loop. The loop asks the model for one tool call per turn and runs it

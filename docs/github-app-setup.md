@@ -22,7 +22,7 @@ Go to **GitHub → Settings → Developer settings → GitHub Apps → New GitHu
 
 | Field | Value |
 |---|---|
-| GitHub App name | `PatchPilot Dev (<your-login>)`. Names are global, so it needs a unique suffix |
+| GitHub App name | `Mergewright Dev (<your-login>)`. Names are global, so it needs a unique suffix |
 | Homepage URL | `http://localhost:8080` |
 | Callback URL | `http://localhost:8080/api/auth/github/callback` |
 | Expire user authorization tokens | ✅ checked |
@@ -76,15 +76,15 @@ It is never mounted into a sandbox. Keep `GITHUB_PRIVATE_KEY_PATH=/secrets/app.p
 
 ## 4. Install it on the demo repo
 
-1. Create the public demo repo (e.g. `gh repo create <you>/patchpilot-demo --public --add-readme`).
+1. Create the public demo repo (e.g. `gh repo create <you>/mergewright-demo --public --add-readme`).
 2. On the app settings page, open **Install App**, choose your account, then **Only select repositories**
    and pick the demo repo.
 3. Create the trigger label (the app also creates it on install from phase 3 onwards):
    ```bash
-   gh label create "agent:attempt" --repo <you>/patchpilot-demo --color 5319E7 \
-     --description "Ask PatchPilot to attempt a fix"
+   gh label create "agent:attempt" --repo <you>/mergewright-demo --color 5319E7 \
+     --description "Ask Mergewright to attempt a fix"
    ```
-4. Set `PUBLIC_DEMO_REPO=<you>/patchpilot-demo` in `.env`.
+4. Set `PUBLIC_DEMO_REPO=<you>/mergewright-demo` in `.env`.
 
 ## 5. Check
 

@@ -42,13 +42,13 @@ from app.runs.service import publish, run_url
 from safety.decision import decide
 
 log = structlog.get_logger()
-tracer = trace.get_tracer("patchpilot.worker")
-RUNS = Counter("patchpilot_runs_total", "Finished runs", ["status"])
+tracer = trace.get_tracer("mergewright.worker")
+RUNS = Counter("mergewright_runs_total", "Finished runs", ["status"])
 RUN_COST = Histogram(
-    "patchpilot_run_cost_usd", "Cost per run", buckets=(0.05, 0.1, 0.25, 0.5, 1, 2, 5)
+    "mergewright_run_cost_usd", "Cost per run", buckets=(0.05, 0.1, 0.25, 0.5, 1, 2, 5)
 )
 RUN_WALL = Histogram(
-    "patchpilot_run_wall_seconds", "Wall time per run", buckets=(30, 60, 120, 300, 600, 1200, 1800)
+    "mergewright_run_wall_seconds", "Wall time per run", buckets=(30, 60, 120, 300, 600, 1200, 1800)
 )
 PREVIEW_INLINE_LIMIT = 4000
 
@@ -226,7 +226,7 @@ async def execute_run(ctx: dict[str, Any], run_id_str: str) -> str:
         tracer.start_as_current_span("run.execute") as span,
         tempfile.TemporaryDirectory(prefix="pp-run-") as tmp,
     ):
-        span.set_attribute("patchpilot.run_id", run_id_str)
+        span.set_attribute("mergewright.run_id", run_id_str)
         try:
             token = await d.app.installation_token(repo.installation_id)
             gh = token_client(token, s_.github_api_url, d.app.transport)
@@ -260,7 +260,7 @@ async def execute_run(ctx: dict[str, Any], run_id_str: str) -> str:
             )
             budget = effective_budget(s_, config)
             image = config.image(
-                "patchpilot-sandbox-python:latest", "patchpilot-sandbox-node:latest"
+                "mergewright-sandbox-python:latest", "mergewright-sandbox-node:latest"
             )
             spec = sandbox_spec_from_settings(s_, image=image, lifetime_s=budget.max_wall_s + 600)
             recorder = RunRecorder(d, run_id)
@@ -351,7 +351,7 @@ async def _finish(
         narrative, extra = await llm_narrative(client, s_.llm_model_fast, outcome, outcome.patch)
         fields["cost_usd"] = outcome.cost_usd + extra
         short = str(run.id)[:8]
-        branch = run.head_branch or f"patchpilot/issue-{run.issue_number}-{short}"
+        branch = run.head_branch or f"mergewright/issue-{run.issue_number}-{short}"
         title = f"Fix #{run.issue_number}: {issue.title}"[:250]
         await commit_and_push(
             work,

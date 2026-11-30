@@ -80,7 +80,7 @@ const NAV = [
 function Shell({ compact, children }: { compact: boolean; children: ReactNode }) {
   return (
     <AppShell
-      brand="PatchPilot"
+      brand="Mergewright"
       nav={NAV}
       activeId="runs"
       compact={compact}
@@ -390,7 +390,7 @@ function sceneLabel({ t, compact }: { t: number; compact: boolean }) {
       <div className="rounded-lg border border-line bg-surface">
         <div className="flex items-center gap-2 border-b border-line bg-bg-subtle px-3 py-2 text-[12px] text-fg-muted">
           <MessageSquare className="size-3.5" aria-hidden />
-          <span className="font-medium text-fg">PatchPilot</span> commented just now
+          <span className="font-medium text-fg">Mergewright</span> commented just now
         </div>
         <p className="px-3 py-2.5 text-[13px] text-fg-2">
           Started a run. Follow every step live: <span className="text-accent-ink underline">run #12</span>
@@ -842,7 +842,7 @@ export const SCENES: WalkthroughScene[] = [
     id: "label",
     title: "A label starts a run",
     caption:
-      "A maintainer adds the agent:attempt label to an issue. PatchPilot checks they have write access, then starts a run and links to it.",
+      "A maintainer adds the agent:attempt label to an issue. Mergewright checks they have write access, then starts a run and links to it.",
     duration: 6500,
     render: sceneLabel,
   },
@@ -874,7 +874,7 @@ export const SCENES: WalkthroughScene[] = [
     id: "draft",
     title: "A draft PR with evidence",
     caption:
-      "The diff scanner finds nothing, so PatchPilot opens a draft pull request with the root cause and the test evidence. A person reviews and merges it, never the agent.",
+      "The diff scanner finds nothing, so Mergewright opens a draft pull request with the root cause and the test evidence. A person reviews and merges it, never the agent.",
     duration: 7500,
     render: sceneDraft,
   },

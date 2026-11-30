@@ -74,7 +74,7 @@ def app_env(
         "REDIS_URL": redis_url,
         "ENVIRONMENT": "test",
         "GITHUB_APP_ID": "12345",
-        "GITHUB_APP_SLUG": "patchpilot-test",
+        "GITHUB_APP_SLUG": "mergewright-test",
         "GITHUB_PRIVATE_KEY_PATH": str(pem),
         "GITHUB_WEBHOOK_SECRET": WEBHOOK_SECRET,
         "GITHUB_CLIENT_ID": "Iv1.test",

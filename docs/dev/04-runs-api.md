@@ -42,7 +42,7 @@ Active = `queued | starting | running` (`ACTIVE_RUN_STATUSES`); everything else 
    `<LLM_REPLAY_DIR>/<owner>__<repo>__<issue>.jsonl` or `default.jsonl`.
 5. `_finish`: upload patch and trajectory to object storage, then **`safety.decision.decide()`**:
    - `blocked` → "needs human review" comment with the blocking findings;
-   - `open_pr` → Haiku narrative, push the branch (new `patchpilot/issue-N-<short id>`, or the
+   - `open_pr` → Haiku narrative, push the branch (new `mergewright/issue-N-<short id>`, or the
      existing head for follow-ups), open the draft PR or comment "pushed a follow-up", comment the link;
    - `no_pr` → comment why (budget, cancel, failure) with the trajectory link.
 6. Final status + all fields in one update, publish `done`, Prometheus counters/histograms.
@@ -115,5 +115,5 @@ The browser side is in [06-frontend.md](06-frontend.md) (`lib/sse.ts`, `lib/hook
   `OTEL_EXPORTER_OTLP_ENDPOINT` is set. FastAPI is auto-instrumented (health endpoints excluded); the
   agent adds `agent.run`, `gen_ai.chat` (model, token usage) and `execute_tool <name>` spans; the worker
   adds `run.execute`. Traces land in Jaeger (http://localhost:16687).
-- Prometheus: `patchpilot_webhooks_total{event,outcome}`, `patchpilot_runs_total{status}`,
-  `patchpilot_run_cost_usd`, `patchpilot_run_wall_seconds`.
+- Prometheus: `mergewright_webhooks_total{event,outcome}`, `mergewright_runs_total{status}`,
+  `mergewright_run_cost_usd`, `mergewright_run_wall_seconds`.

@@ -12,7 +12,7 @@ from app.deps import get_redis, get_sessionmaker, get_store
 from app.models import Installation, Repo, Run, RunStatus, RunTrigger, Step, StepKind
 from devtools.fake_github import FakeState
 
-CSRF = {"X-Requested-With": "patchpilot"}
+CSRF = {"X-Requested-With": "mergewright"}
 
 
 @pytest.fixture
@@ -137,7 +137,7 @@ async def test_anonymous_sees_only_public_runs(api: httpx2.AsyncClient) -> None:
     me = (await api.get("/api/me")).json()
     assert me == {
         "user": None,
-        "install_url": "http://fake-github/apps/patchpilot-test/installations/new",
+        "install_url": "http://fake-github/apps/mergewright-test/installations/new",
     }
     replays = (await api.get("/api/replays")).json()
     assert [r["issue_title"] for r in replays] == ["Demo bug"]

@@ -23,7 +23,7 @@ Budget numbers (cost, time) are simulated and carry the "Simulated" label.
 
 ## Scene 1: A label starts a run (6.5 s)
 
-Caption: "A maintainer adds the agent:attempt label to an issue. PatchPilot checks they have write
+Caption: "A maintainer adds the agent:attempt label to an issue. Mergewright checks they have write
 access, then starts a run and links to it."
 
 | Time | On screen |
@@ -31,7 +31,7 @@ access, then starts a run and links to it."
 | 0.0 | Issue page for `demo-org/textkit #12` "chunks() drops the last partial chunk", body from `tasks.yaml`, a Labels box on the right with an "Add label" button. |
 | 0.6 to 1.8 | Cursor moves from (560, 420) to "Add label" (915, 157). Click at 1.8 s. |
 | 2.1 | Label chip `agent:attempt` appears in the Labels box. |
-| 3.0 | Comment from PatchPilot fades in: "Started a run. Follow every step live: run #12." |
+| 3.0 | Comment from Mergewright fades in: "Started a run. Follow every step live: run #12." |
 | 3.0 to 6.5 | Hold (comment is short; 3.5 s of reading time). |
 
 Compact: single column; the Labels row sits above the body, "Add label" at (344, 144). Compact app
@@ -85,7 +85,7 @@ against the baseline before the agent may submit."
 
 ## Scene 5: A draft pull request with evidence (7.5 s)
 
-Caption: "The diff scanner finds nothing, so PatchPilot opens a draft pull request with the root
+Caption: "The diff scanner finds nothing, so Mergewright opens a draft pull request with the root
 cause and the test evidence. A person reviews and merges it, never the agent."
 
 | Time | On screen |

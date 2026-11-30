@@ -25,7 +25,7 @@ from agent.sandbox import Sandbox, ensure_sandbox_network
 from app.config import Settings, get_settings
 from evals.seeded.seed_bugs import Task, load_tasks, materialize
 
-IMAGE = "patchpilot-sandbox-python:latest"
+IMAGE = "mergewright-sandbox-python:latest"
 
 
 @dataclass(slots=True)

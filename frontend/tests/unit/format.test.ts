@@ -7,7 +7,7 @@ describe("format", () => {
     expect(formatCost("1.5")).toBe("$1.50");
     expect(formatCost(0.042)).toBe("$0.042");
     expect(formatCost(0)).toBe("$0.00");
-    expect(formatCost("nope")).toBe("–");
+    expect(formatCost("nope")).toBe("-");
   });
 
   it("formats durations", () => {
@@ -15,7 +15,7 @@ describe("format", () => {
     expect(formatDuration(4.24)).toBe("4.2 s");
     expect(formatDuration(185)).toBe("3m 05s");
     expect(formatDuration(3720)).toBe("1h 02m");
-    expect(formatDuration(null)).toBe("–");
+    expect(formatDuration(null)).toBe("-");
   });
 
   it("formats tokens, percentages and relative times", () => {

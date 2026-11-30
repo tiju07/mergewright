@@ -60,8 +60,8 @@ types: ## Regenerate the OpenAPI schema and the typed frontend client (CI fails 
 	$(FRONTEND) pnpm types
 
 sandbox-images: ## Build sandbox base images
-	docker build -f sandbox-images/python.Dockerfile -t patchpilot-sandbox-python:latest sandbox-images
-	docker build -f sandbox-images/node.Dockerfile -t patchpilot-sandbox-node:latest sandbox-images
+	docker build -f sandbox-images/python.Dockerfile -t mergewright-sandbox-python:latest sandbox-images
+	docker build -f sandbox-images/node.Dockerfile -t mergewright-sandbox-node:latest sandbox-images
 
 tunnel: ## Forward GitHub webhooks from SMEE_URL to the local stack
 	@test -n "$$SMEE_URL" || { set -a; source .env; set +a; test -n "$$SMEE_URL"; } || { echo "Set SMEE_URL in .env (https://smee.io/new)"; exit 1; }
@@ -85,26 +85,26 @@ eval-safety-live: sandbox-images ## Safety suite with the live model (asks befor
 	$(BACKEND) uv run python -m evals.safety.run --live
 
 eval-swebench: ## SWE-bench Verified Mini pilot (x86_64 Linux only; asks before spending)
-	@echo "Pilot: PatchPilot + mini-swe-agent on 10 tasks each. Worst case \$$40 (\$$2.00 cap per task)."
+	@echo "Pilot: Mergewright + mini-swe-agent on 10 tasks each. Worst case \$$40 (\$$2.00 cap per task)."
 	@echo "Full run + baseline + 3 ablations: worst case \$$540. See backend/evals/swebench/README.md."
 	@read -p "Run the pilot now (up to \$$40)? [y/N] " ok && [ "$$ok" = y ]
-	$(BACKEND) uv sync --group evals && uv run python -m evals.swebench.make_predictions --variant patchpilot --slice 0:10
-	cd backend && evals/swebench/run_harness.sh patchpilot && evals/swebench/baseline_mini_swe_agent.sh 0:10
+	$(BACKEND) uv sync --group evals && uv run python -m evals.swebench.make_predictions --variant mergewright --slice 0:10
+	cd backend && evals/swebench/run_harness.sh mergewright && evals/swebench/baseline_mini_swe_agent.sh 0:10
 	$(BACKEND) uv run python -m evals.swebench.estimate
 
 eval-report: ## Rebuild EVALS.md, results/summary.json and the /evals page data from results/
 	$(BACKEND) uv run python -m evals.report
 
-DEPLOY_SSH := ssh $${DEPLOY_USER:-patchpilot}@$${DEPLOY_HOST:?set DEPLOY_HOST}
+DEPLOY_SSH := ssh $${DEPLOY_USER:-mergewright}@$${DEPLOY_HOST:?set DEPLOY_HOST}
 
 deploy: ## Deploy a tag to the VM: make deploy VERSION=v1.0.0 DEPLOY_HOST=...
-	$(DEPLOY_SSH) "cd /opt/patchpilot && deploy/deploy.sh $(VERSION)"
+	$(DEPLOY_SSH) "cd /opt/mergewright && deploy/deploy.sh $(VERSION)"
 
 backup: ## Take a database backup on the VM now
-	$(DEPLOY_SSH) "/opt/patchpilot/deploy/backup.sh"
+	$(DEPLOY_SSH) "/opt/mergewright/deploy/backup.sh"
 
 destroy: ## Stop the deployment and DELETE its data on the VM (asks first); then delete the VM itself
 	@echo "This stops every service on $$DEPLOY_HOST and deletes all volumes: database, artifacts, caches."
 	@read -p "Type the host name to confirm: " h && [ "$$h" = "$$DEPLOY_HOST" ]
-	$(DEPLOY_SSH) "cd /opt/patchpilot && docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v --remove-orphans"
+	$(DEPLOY_SSH) "cd /opt/mergewright && docker compose -f docker-compose.yml -f docker-compose.prod.yml down -v --remove-orphans"
 	@echo "Data removed. Delete the VM with your provider's CLI; see docs/deploy.md (Tear-down)."

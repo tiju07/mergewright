@@ -33,10 +33,10 @@ class GitError(RuntimeError):
 def _auth_env(token: str | None) -> dict[str, str]:
     env = {
         "GIT_TERMINAL_PROMPT": "0",
-        "GIT_AUTHOR_NAME": "patchpilot[bot]",
-        "GIT_AUTHOR_EMAIL": "patchpilot[bot]@users.noreply.github.com",
-        "GIT_COMMITTER_NAME": "patchpilot[bot]",
-        "GIT_COMMITTER_EMAIL": "patchpilot[bot]@users.noreply.github.com",
+        "GIT_AUTHOR_NAME": "mergewright[bot]",
+        "GIT_AUTHOR_EMAIL": "mergewright[bot]@users.noreply.github.com",
+        "GIT_COMMITTER_NAME": "mergewright[bot]",
+        "GIT_COMMITTER_EMAIL": "mergewright[bot]@users.noreply.github.com",
         "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
         "HOME": os.environ.get("HOME", "/tmp"),  # noqa: S108 - git needs a HOME
     }

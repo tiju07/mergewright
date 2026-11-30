@@ -11,12 +11,12 @@ everything the agent executes.
 | `cap_drop` | `ALL`, plus `no-new-privileges` | no privilege escalation |
 | `read_only` | true | the image can't be modified |
 | tmpfs | `/workspace` (size = disk quota), `/home/agent`, `/tmp`, all `exec,nosuid` | the only writable places; the size cap is the disk quota |
-| `network` | `patchpilot-sandbox` only | an `internal` Docker network: its only members are the package proxies |
+| `network` | `mergewright-sandbox` only | an `internal` Docker network: its only members are the package proxies |
 | limits | `nano_cpus`, `mem_limit` = `memswap_limit` (no swap), `pids_limit`, `nofile` ulimit | resource abuse |
 | `init` | true | reaps zombie processes |
 | `runtime` | `runc` or `runsc` (gVisor) | `SANDBOX_RUNTIME` |
 | env | only `PIP_INDEX_URL`, `PIP_TRUSTED_HOST`, `NPM_CONFIG_REGISTRY`, `CI` | no secrets ever |
-| labels | `patchpilot.run_id`, `patchpilot.expires_at` | the reaper uses them |
+| labels | `mergewright.run_id`, `mergewright.expires_at` | the reaper uses them |
 | command | `sleep <lifetime>` | container self-terminates even if the worker dies |
 
 `SandboxSpec` holds all of this; `agent/factory.py::sandbox_spec_from_settings` builds it from
@@ -64,7 +64,7 @@ anything that escapes the workspace (`../../etc/passwd`). Tools always go throug
   `/workspace` owned by it.
 - `node.Dockerfile`: node 24 slim + git + ripgrep + python3, corepack, user `agent`.
 
-Built by `make sandbox-images` (tags `patchpilot-sandbox-{python,node}:latest`). In production the
+Built by `make sandbox-images` (tags `mergewright-sandbox-{python,node}:latest`). In production the
 deploy script pulls them from GHCR and retags them locally.
 
 ## Proven by

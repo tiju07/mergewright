@@ -21,8 +21,8 @@ from agent.sandbox import (
 )
 
 pytestmark = pytest.mark.docker
-NET = "patchpilot-test-sandbox"
-IMAGE = "patchpilot-sandbox-python:latest"
+NET = "mergewright-test-sandbox"
+IMAGE = "mergewright-sandbox-python:latest"
 
 
 @pytest.fixture(scope="module")
@@ -36,7 +36,7 @@ def proxy_stub() -> Iterator[str]:
         detach=True,
         network=NET,
         name="pp-test-proxy",
-        labels={"patchpilot.test": "1"},
+        labels={"mergewright.test": "1"},
     )
     time.sleep(1.5)
     try:

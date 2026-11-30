@@ -7,7 +7,7 @@ import { pageMetadata } from "@/lib/metadata";
 export const metadata = pageMetadata({
   title: "Explore the demo workspace",
   description:
-    "A read-only PatchPilot workspace on simulated data: runs, live steps, diffs, tests and safety findings.",
+    "A read-only Mergewright workspace on simulated data: runs, live steps, diffs, tests and safety findings.",
   path: "/app/",
 });
 

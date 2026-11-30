@@ -31,7 +31,7 @@ from agent.tools.registry import ToolContext, ToolRegistry, default_registry
 from agent.workflow import Workflow, git_changes
 
 log = structlog.get_logger()
-tracer = trace.get_tracer("patchpilot.agent")
+tracer = trace.get_tracer("mergewright.agent")
 
 Outcome = Literal["succeeded", "failed", "budget_exceeded", "cancelled"]
 SessionFactory = Callable[[str, str, Sequence[ToolSpec]], LLMSession]
@@ -309,7 +309,7 @@ class Agent:
                 patch = await self._patch()
             except SandboxError as exc:
                 log.warning("agent.patch_failed", error=str(exc))
-            span.set_attribute("patchpilot.outcome", status)
+            span.set_attribute("mergewright.outcome", status)
         meta = self._submit_meta or {}
         return RunOutcome(
             status=status,

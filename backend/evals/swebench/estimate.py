@@ -9,7 +9,7 @@ from pathlib import Path
 
 RAW = Path("../results/raw/swebench")
 TASKS = 50
-FULL_RUNS = {"patchpilot": 1, "mini-swe-agent": 1, "ablations": 3}
+FULL_RUNS = {"mergewright": 1, "mini-swe-agent": 1, "ablations": 3}
 
 
 def measured_costs(variant: str) -> list[float]:
@@ -33,21 +33,22 @@ def measured_costs(variant: str) -> list[float]:
 
 
 def main() -> int:
-    pp, mini = measured_costs("patchpilot"), measured_costs("mini-swe-agent")
+    pp, mini = measured_costs("mergewright"), measured_costs("mini-swe-agent")
     if not pp:
         print("No pilot metrics yet: run the pilot first (see README).")
         return 1
     pp_mean = statistics.fmean(pp)
     mini_mean = statistics.fmean(mini) if mini else pp_mean
     print(
-        f"Measured: PatchPilot ${pp_mean:.3f}/task over {len(pp)} tasks; "
+        f"Measured: Mergewright ${pp_mean:.3f}/task over {len(pp)} tasks; "
         f"mini-swe-agent ${mini_mean:.3f}/task over {len(mini)} tasks"
     )
     remaining_pp = max(TASKS - len(pp), 0) * pp_mean
     remaining_mini = max(TASKS - len(mini), 0) * mini_mean
     ablations = FULL_RUNS["ablations"] * TASKS * pp_mean
     print(
-        f"Projected: finish PatchPilot ${remaining_pp:.2f}, finish baseline ${remaining_mini:.2f}, "
+        f"Projected: finish Mergewright ${remaining_pp:.2f}, "
+        f"finish baseline ${remaining_mini:.2f}, "
         f"3 ablations ${ablations:.2f}; total ${remaining_pp + remaining_mini + ablations:.2f}"
     )
     return 0

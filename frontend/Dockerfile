@@ -8,7 +8,7 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store pnpm install --frozen-lockfile
 
 FROM base AS build
-ARG NEXT_PUBLIC_PRODUCT_NAME=PatchPilot
+ARG NEXT_PUBLIC_PRODUCT_NAME=Mergewright
 # Baked in at build time: metadata URLs and the CSP (headers are compiled into the build).
 ARG NEXT_PUBLIC_SITE_URL=http://localhost:8080
 ARG NEXT_PUBLIC_INSTALL_URL=/repos

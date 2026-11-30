@@ -1,3 +1,3 @@
 # textkit
 
-Small text utilities used by the PatchPilot seeded-bug benchmark.
+Small text utilities used by the Mergewright seeded-bug benchmark.

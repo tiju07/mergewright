@@ -9,7 +9,7 @@ import { IS_STATIC } from "@/lib/site";
 export const metadata = pageMetadata({
   title: "Evals",
   description:
-    "How PatchPilot is measured: a safety suite run with a scripted worst-case agent, and the method for the SWE-bench and seeded-bug suites, which have not been run yet.",
+    "How Mergewright is measured: a safety suite run with a scripted worst-case agent, and the method for the SWE-bench and seeded-bug suites, which have not been run yet.",
   path: IS_STATIC ? "/evals/" : "/evals",
 });
 

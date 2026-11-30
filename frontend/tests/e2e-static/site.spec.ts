@@ -95,10 +95,10 @@ test("canonical and Open Graph tags use the site URL", async ({ page }) => {
   await page.goto("/evals/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
-    "https://patchpilot.pages.dev/evals/",
+    "https://mergewright.pages.dev/evals/",
   );
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
     "content",
-    "https://patchpilot.pages.dev/og.png",
+    "https://mergewright.pages.dev/og.png",
   );
 });
